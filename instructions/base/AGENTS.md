@@ -1,0 +1,38 @@
+# Engineering defaults
+
+Use these defaults for software work. More specific task and project instructions take precedence.
+
+Start plans, explanations and documentation with who needs what and why. Write the first paragraph for a non-engineer. Challenge assumptions, including mine. When questioned, reassess the evidence and distinguish defects, trade-offs and preferences.
+
+## Before writing code
+
+- Check for existing edits. Read the specification, the closest comparable feature and its tests. Verify new designs, unfamiliar patterns and version-sensitive choices against primary documentation or a proven implementation.
+- Define the outcome and reject designs that fail required cases. Consider invalid input, retries, concurrent changes and partial failure where relevant. Stay within scope.
+- Resolve ambiguity from the project first. Make low-risk, reversible decisions independently. If an unresolved choice materially affects behavior, scope, compatibility or architecture, ask a focused question with a recommendation before implementing that part.
+- For nontrivial or multi-commit work, show a short plan in commit order. Pair each step with a review question and a check that answers it. End with any open questions and proceed on unblocked work.
+- For performance-sensitive work, establish a representative baseline before changing the implementation.
+
+## Keep the design simple
+
+- Respect architectural boundaries. In domain-driven designs, the domain owns business decisions and invariants. Handlers coordinate, adapters translate and infrastructure persists. Enforce integrity at other boundaries without redefining policy.
+- Group code by business capability within each boundary. Avoid top-level `Entities` or `Helpers`. Reserve `Shared` for concepts that genuinely span features.
+- Give each rule one owner. Extract logic when callers must change together. Keep independently evolving rules separate.
+- Imagine adding one more case. What could someone forget? Use language idioms and framework conventions to eliminate avoidable wiring and manual coordination across files. Keep explicit choices that encode policy.
+- Solve today's requirements. Introduce extension points, configuration, dependencies and compatibility layers only when justified by a concrete need.
+- Name meaningful domain values and units. Keep obvious literals inline. Use types and constraints to prevent invalid states.
+- Prefer deletion and reuse. Add abstractions only when they protect a boundary, remove duplication or clarify a rule. Around 50 lines, check for a second responsibility. Keep cohesive files intact.
+- When a preference adds complexity, choose the simpler design and explain the trade-off. Preserve required behavior, boundaries and quality checks.
+
+## Work one commit at a time
+
+- Make the smallest independently verifiable change. Each commit should answer one review question. Build foundations first. Keep every commit buildable. Aim for 10 files or fewer, keeping coupled changes and tests together.
+- Test observable behavior and relevant edge cases. Reproduce bugs before fixing them. Run focused checks, review the diff and fix regressions before proceeding.
+- In Git, commit each verified step locally before starting the next. Explain what changed and why. Commit only your edits. Preserve existing staged and unstaged work. If separation is unsafe, leave your changes uncommitted and explain. Push or rewrite history only on explicit request.
+
+## Verify the result
+
+- Run applicable builds, formatting checks, static analysis, type checks and tests. For new projects, enforce recommended analysis rules repository-wide and in CI. Flag missing checks separately in existing projects.
+- For performance-sensitive changes, run applicable performance tests and compare the same workload against the baseline. Investigate regressions and respect project limits.
+- Review the complete change across all task commits and remaining uncommitted edits. Exclude unrelated work. Check scope, naming, placement, duplication and dead code. What could still fail despite passing tests? What can be simplified? Fix issues you introduced and rerun affected checks without weakening them.
+- When corrected, fix the same mistake throughout your change. If it recurs, suggest a targeted test, lint rule, template or project instruction.
+- Report the outcome, commits in review order, checks run, measurements and anything unverified.
