@@ -2,17 +2,17 @@
 
 Use the same engineering defaults across projects and add project-specific guidance where needed.
 
-## Playbooks, skills and wizards
+## Flows, skills and wizards
 
-When adding guidance, give each rule one home. Keep standing rules such as making atomic commits in `AGENTS.md` so every workflow inherits them.
+When adding guidance, give each rule one home. Keep standing rules such as making atomic commits in `AGENTS.md` so every flow inherits them.
 
 | Where it belongs | Responsibility | Example |
 | --- | --- | --- |
-| Playbook | Defines the workflow for a type of task across technologies, including when to use each skill. | A feature playbook would establish acceptance criteria before design and verify them after integration. |
-| Skill | Explains how to perform a reusable engineering activity on its own or within a playbook. | An `architect` skill would guide decisions about component boundaries, responsibilities and contracts. |
+| Flow | Defines the steps for a type of task across technologies, including when to use each skill. | The Feature Flow would establish acceptance criteria before design and verify them after integration. |
+| Skill | Explains how to perform a reusable engineering activity on its own or within a flow. | An `architect` skill would guide decisions about component boundaries, responsibilities and contracts. |
 | Wizard | A specialized skill whose sole purpose is to check generated code for recurring quality problems specific to one technology. | `dotnet-wizard` prompts reviewers to check for blocking calls in asynchronous code and repeated enumeration of LINQ queries. |
 
-The feature playbook and `architect` are proposed examples. The hub already includes the [implementation review skill](skills/validate-implementation/SKILL.md) and the .NET wizard.
+The Feature Flow and `architect` are proposed examples. The hub already includes the [implementation review skill](skills/validate-implementation/SKILL.md) and the .NET wizard.
 
 ## Setup model
 
