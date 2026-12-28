@@ -7,24 +7,23 @@ Use the same engineering defaults across projects and add project-specific guida
 You choose the project type once during setup. The coding agent and reviewer can then follow the same instructions on every task without having to detect the project's technology stack.
 
 1. **Once per user**, setup will install the [base instructions](instructions/base/AGENTS.md) at `~/.codex/AGENTS.md`. These defaults for design, testing, verification and Git apply across all projects.
-2. **For each project**, setup will copy the selected profile from `instructions/<type>/AGENTS.md` to `AGENTS.md` at the project root. This file will specify which technology-specific skills (wizards) to use during implementation and review.
+2. **For each project**, setup will copy the selected profile from `instructions/<type>/AGENTS.md` to `AGENTS.md` at the project root. This file names the technology-specific skills (wizards) to use and when each applies.
 
 For a full-stack application, set up the backend and frontend separately. For example, a .NET backend gets its profile at `backend/AGENTS.md` and a React frontend gets its own at `frontend/AGENTS.md`. Both share the global defaults.
 
 The installer is planned. Cloning this repository leaves your Codex configuration and projects unchanged.
 
-## Current profiles
+## Project profiles and wizards
 
-The .NET profile adds stack-specific guidance. The other profiles are placeholders.
+The [.NET profile](instructions/dotnet/AGENTS.md) selects [`dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for design, implementation, debugging and review. The author and the independent reviewer use the same guidance on compatibility, C# idioms, analyzers, formatting and test execution.
 
-- [.NET](instructions/dotnet/AGENTS.md)
-- [Go](instructions/go/AGENTS.md)
-- [React](instructions/react/AGENTS.md)
-- [React Native](instructions/react-native/AGENTS.md)
+To add a technology, write a standalone skill in `skills/<technology>-wizard/SKILL.md` and declare when to use it in the relevant `instructions/<type>/AGENTS.md`. A profile can name several wizards. Agents apply each relevant wizard alongside the shared review process. The validation skill, reviewer and hooks stay unchanged.
+
+The [Go](instructions/go/AGENTS.md), [React](instructions/react/AGENTS.md) and [React Native](instructions/react-native/AGENTS.md) profiles are placeholders.
 
 ## Before a coding task finishes
 
-The [implementation review](skills/validate-implementation/SKILL.md) checks structure, code quality, existing tests and the value of changed tests. The [.NET review](skills/dotnet-quality/SKILL.md) adds language, analyzer, formatting and test-runner checks. An [independent reviewer](.codex/agents/reviewer.toml) inspects the final change and the evidence. Its instructions require read-only work. It inherits the session's permissions.
+The [implementation review](skills/validate-implementation/SKILL.md) checks structure, code quality, existing tests and the value of changed tests. An [independent reviewer](.codex/agents/reviewer.toml) checks the final change and its evidence against each affected project's instructions. Its instructions require read-only work. It inherits the session's permissions.
 
 ### Enable in local Codex
 

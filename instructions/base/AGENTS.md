@@ -6,7 +6,8 @@ Start plans, explanations and documentation with who needs what and why. Write t
 
 ## Before writing code
 
-- Check for existing edits. Read the specification, the closest comparable feature and its tests. Verify new designs, unfamiliar patterns and version-sensitive choices against primary documentation or a proven implementation.
+- Check for existing edits. Follow each affected project's `AGENTS.md` from design through review.
+- Read the specification, the closest comparable feature and its tests. Verify new designs, unfamiliar patterns and version-sensitive choices against primary documentation or a proven implementation.
 - Define the outcome and reject designs that fail required cases. Consider invalid input, retries, concurrent changes and partial failure where relevant. Stay within scope.
 - Resolve ambiguity from the project first. Make low-risk, reversible decisions independently. If an unresolved choice materially affects behavior, scope, compatibility or architecture, ask a focused question with a recommendation before implementing that part.
 - For nontrivial or multi-commit work, show a short plan in commit order. Pair each step with a review question and a check that answers it. End with any open questions and proceed on unblocked work.
@@ -34,7 +35,7 @@ Start plans, explanations and documentation with who needs what and why. Write t
 
 For every code-changing task, run the `validate-implementation` skill on the complete change after the last commit. Include uncommitted work from this task and exclude unrelated edits. The primary agent must request a fresh independent `reviewer` subagent, using a stronger available model when possible. Reviewers never delegate.
 
-- Review structure, implementation, existing tests and new or modified tests in order. Apply the project's stack-specific guidance. Fix confirmed issues, rerun affected checks and repeat independent review of the final revision.
+- Review structure, implementation, existing tests and new or modified tests in order. Fix confirmed issues, rerun affected checks and repeat independent review of the final revision.
 - Run applicable builds, formatting checks, static analysis, type checks and tests. For new projects, enforce recommended analysis rules repository-wide and in CI. Flag missing checks separately in existing projects.
 - For performance-sensitive changes, run applicable performance tests and compare the same workload against the baseline. Investigate regressions and respect project limits.
 - When corrected, fix the same mistake throughout your change. If it recurs, suggest a targeted test, lint rule, template or project instruction.

@@ -5,12 +5,14 @@ description: Validate every code-changing task before completion and repeat afte
 
 # Validate the implementation
 
-Give the next maintainer the smallest change that satisfies the request and evidence that it works. The primary agent owns fixes. A reviewer only inspects the evidence and returns a verdict.
+Give the next maintainer the smallest change that satisfies the request and evidence that it works. The primary agent runs checks and owns fixes. A reviewer inspects the change and its evidence and returns a verdict.
 
 ## Review in order
 
+At every stage, verify compliance with the project instructions and engineering standards that apply to each affected area. When changes cross project boundaries, check the shared contracts from both sides.
+
 1. **Structure.** Compare the entire task diff with the original requirements and engineering rules. Challenge every new file, abstraction and responsibility. Look for misplaced business decisions, dead code, duplicate rules and avoidable nesting. Prefer deletion or reuse. Scrutinize long functions and files. Split at meaningful boundaries and reject extra indirection that only lowers line counts.
-2. **Implementation.** Trace each requirement through its callers. Identify a plausible failure even if tests pass. Check naming, error handling and compatibility. Verify the applicable build, formatting, type and analysis results against the changed code. For .NET, apply `dotnet-quality`. Separate new defects from pre-existing failures. Preserve the strength of checks.
+2. **Implementation.** Trace each requirement through its callers. Identify a plausible failure even if tests pass. Check naming, error handling and compatibility. Verify the applicable build, formatting, type and analysis results against the changed code. Separate new defects from pre-existing failures. Preserve the strength of checks.
 3. **Existing tests.** Run the affected suites and verify which cases executed. Investigate failures. Challenge every changed expectation, removal or skip against the required behavior. For a bug fix, confirm the original failure and the passing result exercise the same path.
 4. **Changed tests.** For each addition or edit, name the observable regression that could escape without it. Check existing coverage first. Remove redundant cases introduced by the task. Extend an existing test, parameterize equivalent inputs or combine related assertions for one business outcome when failures remain clear. Keep independent behaviors distinct. Reject brittle implementation assertions. Zero new tests is valid when existing coverage suffices.
 
