@@ -18,7 +18,7 @@ Give the next maintainer the smallest change that satisfies the request and evid
 
 After self-review and the final local commit, the primary agent must spawn a fresh `reviewer` with the original request, constraints, starting revision, task scope, prior edits to exclude and actual check results. Include untracked files. Wait for its verdict. The reviewer inspects the diff and relevant code independently and challenges the evidence for each stage. It must never edit, commit or spawn another agent.
 
-Select the `reviewer` agent type explicitly when supported. If only the default type is available, spawn a fresh agent with the exact first line `Independent final review`. Tell it to read and follow `.codex/agents/reviewer.toml`. Use a fresh context and a stronger model when available. Start this review after other workers finish.
+Select the `reviewer` agent type explicitly when supported. If that profile or its model is unavailable, spawn a fresh default agent with the exact first line `Independent final review`. Tell it to read and follow `.codex/agents/reviewer.toml`. Use a fresh context and a stronger model when available. Start this review after other workers finish.
 
 - **Changes requested.** Assess each finding against the requirement. Fix valid issues throughout the change. Give evidence for disputed findings. Rerun affected checks, commit verified fixes and repeat review with a fresh reviewer. Any later edit or commit requires a new verdict.
 - **Pass.** Finish only after a pass for the final state with all required checks satisfied. Report remaining limitations honestly.

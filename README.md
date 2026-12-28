@@ -6,16 +6,32 @@ Use the same engineering defaults across projects and add project-specific guida
 
 [Base instructions](instructions/base/AGENTS.md) contain the shared defaults for design, testing, verification, and Git. In Codex, the default location for this file is `~/.codex/AGENTS.md`. Cloning this repository leaves your global configuration unchanged.
 
-The project profiles are empty for now. Each will contain only the conventions specific to its stack.
+The .NET profile adds stack-specific guidance. The other profiles are placeholders.
 
 - [.NET](instructions/dotnet/AGENTS.md)
 - [Go](instructions/go/AGENTS.md)
 - [React](instructions/react/AGENTS.md)
 - [React Native](instructions/react-native/AGENTS.md)
 
-## Skills
+## Before a coding task finishes
 
-The [skills directory](skills/) has no workflows yet. Add each workflow at `skills/<skill-name>/SKILL.md` and keep supporting material in that skill's `references/` directory.
+The [implementation review](skills/validate-implementation/SKILL.md) checks structure, code quality, existing tests and the value of changed tests. The [.NET review](skills/dotnet-quality/SKILL.md) adds language, analyzer, formatting and test-runner checks. An [independent reviewer](.codex/agents/reviewer.toml) inspects the final change and the evidence. Its instructions require read-only work. It inherits the session's permissions.
+
+### Enable in local Codex
+
+1. Use Git and Node.js 22 or newer on your PATH. Open this checkout as a trusted project in a local Codex client that supports command hooks and subagents.
+2. Review [the hook commands](.codex/hooks.json) and [their implementation](hooks/validation.cjs). In the Codex CLI, use `/hooks` to trust all four project hooks. Start a new conversation. Repeat the trust review when a hook definition changes.
+3. Run `node --test tests/validation.test.cjs` to exercise the commands in temporary repositories. This checks the implementation independently of your client trust settings.
+
+The root [AGENTS.md](AGENTS.md) points directly to the skills in this checkout. To use the same loop in another repository, integrate those instructions and the `instructions/`, `skills/`, `hooks/`, `.codex/agents/reviewer.toml` and `.codex/hooks.json` paths. Merge existing configuration and trust the hooks in that project. The reviewer requests GPT-6.3 Astra with high reasoning effort. The skill describes the fallback when named profiles or that model are unavailable.
+
+### What the hooks enforce
+
+- `UserPromptSubmit` records the initial Git state. Unchanged work, including existing dirty files, needs no review. All Git-visible changes count here because Markdown files also control agent behavior. Each session stores only identifiers, fingerprints and decision state under the worktree's Git directory in `cem-validation/`.
+- `SubagentStart` and `SubagentStop` bind the review to a fresh subagent and the exact state it inspected. The default-agent fallback also uses its first prompt. The hook checks the verdict and four evidence fields. The reviewer judges the evidence.
+- `Stop` requests another pass when the task changed the repository without matching approval. Fixes, staging and commits can invalidate approval. Finish other work and commit before requesting the final review. A genuine blocker may end a retry with an explicit `VALIDATION BLOCKED: <reason>` report. This never records a pass.
+
+The hooks cover one Git worktree. Ignored files and the contents of nested repositories need separate review. Disabled, untrusted or unsupported hooks cannot enforce the loop. See the Codex [hook contract](https://developers.openai.com/codex/hooks/) and [subagent configuration](https://developers.openai.com/codex/subagents/).
 
 ## License
 

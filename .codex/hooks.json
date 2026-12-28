@@ -1,0 +1,51 @@
+{
+  "description": "Require an independent review of the final worktree before a coding task completes.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel']).toString().trimEnd()+'/hooks/validation.cjs')\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^(reviewer|default)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel']).toString().trimEnd()+'/hooks/validation.cjs')\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^(reviewer|default)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel']).toString().trimEnd()+'/hooks/validation.cjs')\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel']).toString().trimEnd()+'/hooks/validation.cjs')\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

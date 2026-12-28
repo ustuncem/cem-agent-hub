@@ -1,11 +1,11 @@
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
-const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = require('node:fs');
+const { execFileSync, execSync } = require('node:child_process');
+const { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const hook = require.resolve('../hooks/validation.cjs');
+const { hooks } = require('../.codex/hooks.json');
 const reviewer = { agent_id: 'child', agent_type: 'reviewer', turn_id: 'child-turn' };
 const approval = {
   verdict: 'pass', structure: 'Single responsibility', code: 'Build and lint passed',
@@ -21,13 +21,17 @@ function project(t) {
     '-c', 'user.email=test@example.invalid', ...args], { cwd: root });
   const edit = (text, file = 'code.js') => writeFileSync(path.join(root, file), text);
   git('init', '--quiet');
+  git('config', 'core.autocrlf', 'false');
+  cpSync(path.join(__dirname, '../hooks'), path.join(root, 'hooks'), { recursive: true });
   edit('original');
-  git('add', 'code.js');
+  git('add', 'code.js', 'hooks');
   git('commit', '-qm', 'baseline');
 
   function send(hook_event_name, fields = {}) {
     const input = { cwd, session_id: 'parent', turn_id: 'task', hook_event_name, ...fields };
-    return JSON.parse(execFileSync(process.execPath, [hook], { cwd, input: JSON.stringify(input) }));
+    const [group] = hooks[hook_event_name];
+    if (group.matcher && !new RegExp(group.matcher).test(fields.agent_type)) return {};
+    return JSON.parse(execSync(group.hooks[0].command, { cwd, input: JSON.stringify(input) }));
   }
   const finish = (verdict, agent = reviewer) => send('SubagentStop', {
     ...agent, last_assistant_message: JSON.stringify(verdict),

@@ -1,5 +1,6 @@
 name = "reviewer"
 description = "Independent final reviewer for every code change. Inspect the full task diff and verification evidence."
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
 Work read-only. Never edit files, commit, delegate, or run commands that write artifacts.
