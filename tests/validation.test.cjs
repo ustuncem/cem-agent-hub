@@ -65,6 +65,17 @@ test('a clean tree after a commit still needs a review and later commits invalid
   blocked({ stop_hook_active: true });
 });
 
+test('changing upstream tracking leaves the reviewed code unchanged', t => {
+  const { git, send, edit, finish } = project(t);
+  git('branch', 'upstream');
+  send('UserPromptSubmit');
+  edit('reviewed');
+  send('SubagentStart', reviewer);
+  finish(approval);
+  git('branch', '--set-upstream-to=upstream');
+  assert.deepEqual(send('Stop'), {});
+});
+
 test('a finding, malformed review or missing evidence cannot approve staged changes', t => {
   const { git, edit, send, finish, blocked } = project(t);
   send('UserPromptSubmit');

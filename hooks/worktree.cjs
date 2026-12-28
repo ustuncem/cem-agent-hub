@@ -20,7 +20,12 @@ function worktree(cwd) {
 async function snapshot(root) {
   const status = git(root, 'status', '--porcelain=v2', '--branch', '-z',
     '--no-renames', '--untracked-files=all', '--ignore-submodules=none');
-  const hash = createHash('sha256').update(status);
+  const hash = createHash('sha256');
+  // Keep the commit ID but ignore tracking metadata changed by background fetches.
+  for (const field of status.toString().split('\0')) {
+    if (field.startsWith('# ') && !field.startsWith('# branch.oid ')) continue;
+    hash.update(field).update('\0');
+  }
   const dirty = git(root, 'ls-files', '-z', '--modified', '--others', '--exclude-standard');
   for (const name of dirty.toString().split('\0')) {
     if (!name) continue;
