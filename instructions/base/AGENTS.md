@@ -28,6 +28,7 @@ Start plans, explanations and documentation with who needs what and why. Write t
 - Make the smallest independently verifiable change. Each commit should answer one review question. Build foundations first. Keep every commit buildable. Aim for 10 files or fewer, keeping coupled changes and tests together.
 - Test observable behavior and relevant edge cases. Reproduce bugs before fixing them. Run focused checks, review the diff and fix regressions before proceeding.
 - In Git, commit each verified step locally before starting the next. Explain what changed and why. Commit only your edits. Preserve existing staged and unstaged work. If separation is unsafe, leave your changes uncommitted and explain. Push or rewrite history only on explicit request.
+- Use Conventional Commits with a required scope. Write every commit title as `type(scope): short description`, for example `fix(checkout): prevent duplicate charges`. Name the affected feature or component in the scope and start the description with an imperative verb. Choose the type from `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, or `revert`.
 
 ## Verify the result
 
