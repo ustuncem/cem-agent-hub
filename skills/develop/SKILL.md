@@ -1,0 +1,36 @@
+---
+name: develop
+description: Coordinate software work from a goal. Route features, bug fixes, refactoring, performance improvements and read-only investigations across project boundaries.
+---
+
+# Develop
+
+Start with who needs what and how to recognize success. The primary agent coordinates one outcome across all affected projects. A request for a plan, explanation or review stays read-only unless the user asks for changes.
+
+## Select the flow
+
+Read the linked document for the requested outcome. Resolve all links relative to the containing file. Follow the flow's preparation before entering the shared implementation steps below.
+
+| Intent | Flow |
+| --- | --- |
+| Add or deliberately change behavior | [Feature](flows/feature.md) |
+| Restore expected behavior | [Bug fix](flows/bug-fix.md) |
+| Preserve behavior while changing structure | [Refactoring](flows/refactoring.md) |
+| Improve a measured cost | [Performance](flows/performance.md) |
+| Explain, diagnose or assess without changing anything | [Investigation](flows/investigation.md) |
+
+Choose by desired result. “Why is this slow?” is an investigation. “Reduce latency” is performance work. Separate mixed requests when they require different evidence. Clarify a material ambiguity before committing to the wrong behavior.
+
+Read the engineering defaults and each affected project's instructions, including nested profiles, before making decisions. Apply each named wizard only to its relevant code. Report missing guidance. Preserve approval boundaries when delegating. Resolve questions and approvals through the primary agent.
+
+## Deliver each change
+
+These steps apply only to authorized implementation. Keep one supervisor responsible for decisions, the dependency graph and integration. Use high reasoning for discovery and high or extra high for design, decomposition and test decisions where available. Reserve medium or high for implementation according to risk. Never claim an unavailable model or reasoning level was used.
+
+1. **Size the impact.** Consider reach, risk, uncertainty, coupling and effort. For a local, understood change, implement directly as one piece. For a larger change, use [architect](../architect/SKILL.md) and [decompose](../decompose/SKILL.md). Show the plan, resolve required approvals and start with the ready pieces.
+2. **Assign ownership.** Use [implement-slice](../implement-slice/SKILL.md) for each piece. For large changes, launch worker subagents in parallel for all ready, independent pieces up to available capacity. Give each the agreed scenario, contract, paths, applicable instructions, exclusions, check and skill location. Isolate overlapping writes or serialize them. In a shared checkout the supervisor alone stages and commits. If delegation is unavailable, keep the same boundaries and report the limitation.
+3. **Review immediately.** Before releasing dependents, have a stronger supervisor or separate high-reasoning agent inspect the actual diff and focused results. For a directly implemented piece, request a separate read-only check when available. Check scope, quality, reuse, hidden coupling and the applicable wizards. Return defects for correction and recheck them. For structural problems, revisit the design and dependency graph. Pause affected work and preserve independent progress.
+4. **Decide coverage.** Have the supervisor or a stronger agent use [testing](../testing/SKILL.md) to justify the test decision for each piece. Implement warranted tests, review them and run focused checks. Track any scenario that must wait for integration. Commit each verified piece in dependency order. Start newly ready work immediately.
+5. **Accept the result.** Integrate all pieces and resolve deferred coverage. Use [verify](../verify/SKILL.md) against the flow's original expectations. Investigate failures and repeat the affected steps. Report required checks that cannot run as incomplete.
+
+After the last commit and all workers finish, run [validate-implementation](../validate-implementation/SKILL.md) on the entire change. Give the fresh reviewer the original scenarios, decisions and actual results. Incremental checks never authorize completion. After corrections, renew affected evidence and final review.

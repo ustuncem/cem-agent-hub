@@ -2,17 +2,31 @@
 
 Use the same engineering defaults across projects and add project-specific guidance where needed.
 
+## Start with a goal
+
+Use [`$develop`](skills/develop/SKILL.md) as the entry point for work across projects. In a checkout without installed skills, ask the agent to read `skills/develop/SKILL.md` directly.
+
+| Request | Flow |
+| --- | --- |
+| `$develop Allow customers to cancel orders before shipment.` | [Feature](skills/develop/flows/feature.md) |
+| `$develop Fix duplicate invoices on retries.` | [Bug fix](skills/develop/flows/bug-fix.md) |
+| `$develop Simplify the payment handler without changing its behavior.` | [Refactoring](skills/develop/flows/refactoring.md) |
+| `$develop Reduce checkout latency for large baskets.` | [Performance](skills/develop/flows/performance.md) |
+| `$develop Why does checkout load the customer twice?` | [Investigation](skills/develop/flows/investigation.md), read-only |
+
+For a complex feature, agree on acceptance scenarios first. The supervisor runs independent pieces in parallel when available, reviews each piece before releasing dependent work and decides what regression coverage adds value. It then verifies the complete journey and requests an independent review. The [engineering defaults](instructions/base/AGENTS.md) specify when work needs explicit approval, including before generalizing existing code or migrating its callers.
+
 ## Flows, skills and wizards
 
 When adding guidance, give each rule one home. Keep standing rules such as making atomic commits in `AGENTS.md` so every flow inherits them.
 
 | Where it belongs | Responsibility | Example |
 | --- | --- | --- |
-| Flow | Defines the steps for a type of task across technologies, including when to use each skill. | The Feature Flow would establish acceptance criteria before design and verify them after integration. |
-| Skill | Explains how to perform a reusable engineering activity on its own or within a flow. | An `architect` skill would guide decisions about component boundaries, responsibilities and contracts. |
+| Flow | Defines the steps for a type of task across technologies, including when to use each skill. | The Feature Flow sets acceptance criteria before design and verifies them after integration. |
+| Skill | Explains how to perform a reusable engineering activity on its own or within a flow. | `architect` guides decisions about component boundaries, responsibilities and contracts. |
 | Wizard | A specialized skill whose sole purpose is to check generated code for recurring quality problems specific to one technology. | `dotnet-wizard` prompts reviewers to check for blocking calls in asynchronous code and repeated enumeration of LINQ queries. |
 
-The Feature Flow and `architect` are proposed examples. The hub already includes the [implementation review skill](skills/validate-implementation/SKILL.md) and the .NET wizard.
+You can also use skills directly. [Investigate](skills/investigate/SKILL.md) a question, [design boundaries](skills/architect/SKILL.md), [split the work](skills/decompose/SKILL.md) or [implement a piece](skills/implement-slice/SKILL.md). Use [testing](skills/testing/SKILL.md) to decide which regressions need automated coverage and [verify](skills/verify/SKILL.md) to exercise real behavior, such as a Postman scenario or a browser journey.
 
 ## Setup model
 
