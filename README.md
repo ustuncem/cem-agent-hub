@@ -28,16 +28,35 @@ When adding guidance, give each rule one home. Keep standing rules such as makin
 
 You can also use skills directly. [Investigate](skills/investigate/SKILL.md) a question, [design boundaries](skills/architect/SKILL.md), [split the work](skills/decompose/SKILL.md) or [implement a piece](skills/implement-slice/SKILL.md). Use [testing](skills/testing/SKILL.md) to decide which regressions need automated coverage and [verify](skills/verify/SKILL.md) to exercise real behavior, such as a Postman scenario or a browser journey.
 
-## Setup model
+## Setup
 
-You choose the project type once during setup. The coding agent and reviewer can then follow the same instructions on every task without having to detect the project's technology stack.
+Run [setup.cjs](setup.cjs) from this checkout with Git and Node.js 22 or newer. Cloning alone changes nothing. Preview either command with `--dry-run`.
 
-1. **Once per user**, setup will install the [base instructions](instructions/base/AGENTS.md) at `~/.codex/AGENTS.md`. These defaults for design, testing, verification and Git apply across all projects.
-2. **For each project**, setup will copy the selected profile from `instructions/<type>/AGENTS.md` to `AGENTS.md` at the project root. This file names the code quality wizards to use and when each applies.
+### Once per user
 
-For a full-stack application, set up the backend and frontend separately. For example, a .NET backend gets its profile at `backend/AGENTS.md` and a React frontend gets its own at `frontend/AGENTS.md`. Both share the global defaults.
+```sh
+node setup.cjs user --dry-run
+node setup.cjs user
+```
 
-The installer is planned. Cloning this repository leaves your Codex configuration and projects unchanged.
+This copies the [engineering defaults](instructions/base/AGENTS.md) to `~/.codex/AGENTS.md` (or `$CODEX_HOME/AGENTS.md`) and the skills, including flow documents, to [the user skills directory](https://developers.openai.com/codex/skills/) at `~/.agents/skills`. The defaults apply across projects. Each developer who uses the hub needs this step.
+
+### Once per project
+
+Choose the profile at setup time. Pass an existing project directory inside a Git worktree. For a single .NET repository, use `node setup.cjs project dotnet ../my-api`. For a full-stack repository, select a profile for each project separately.
+
+```sh
+node setup.cjs project dotnet ../shop/backend
+node setup.cjs project react ../shop/frontend
+```
+
+Setup copies the selected profile to the specified directory's `AGENTS.md`. Projects in one worktree share `hooks/validation.cjs`, `hooks/worktree.cjs`, `.codex/agents/reviewer.toml` and `.codex/hooks.json` at the Git root. Review these files and [enable the hooks](#enable-in-local-codex) before relying on enforcement.
+
+### Existing files and retries
+
+Setup skips identical files and checks for conflicts before copying. It never overwrites existing files. If you already have [Codex instructions](https://developers.openai.com/codex/guides/agents-md/), merge the relevant defaults or profile into the active instructions, accounting for `AGENTS.override.md`. Then repeat that command with `--keep-instructions` to leave those instructions alone. This option assumes you completed the merge.
+
+For other conflicts, compare the source and destination before proceeding. If you need custom versions, integrate those files and copy the remaining files manually. Rerunning setup after an interrupted copy fills in missing files. Installed files are copies, so review differences again when updating.
 
 ## Project profiles and wizards
 
@@ -53,11 +72,13 @@ The [implementation review](skills/validate-implementation/SKILL.md) checks stru
 
 ### Enable in local Codex
 
-1. Use Git and Node.js 22 or newer on your PATH. Open this checkout as a trusted project in a local Codex client that supports command hooks and subagents.
+1. Open the configured repository as a trusted project in a local Codex client that supports command hooks and subagents.
 2. Review [the hook commands](.codex/hooks.json) and [their implementation](hooks/validation.cjs). In the Codex CLI, use `/hooks` to trust all four project hooks. Start a new conversation. Repeat the trust review when a hook definition changes.
-3. Run `node --test tests/validation.test.cjs` to exercise the commands in temporary repositories. This checks the implementation independently of your client trust settings.
+3. In the new conversation, confirm `$develop` is available. Try the read-only investigation example first. Check that the project hooks are trusted and the reviewer is available before your first change.
 
-The root [AGENTS.md](AGENTS.md) points directly to the skills in this checkout. To use the same loop in another repository, integrate those instructions and the `instructions/`, `skills/`, `hooks/`, `.codex/agents/reviewer.toml` and `.codex/hooks.json` paths. Merge existing configuration and trust the hooks in that project. The reviewer requests GPT-6.3 Astra with high reasoning effort. The skill describes the fallback when named profiles or that model are unavailable.
+This hub's [AGENTS.md](AGENTS.md) points directly to the canonical skills in this checkout. The reviewer requests GPT-6.3 Astra with high reasoning effort. The validation skill describes the fallback when named profiles or that model are unavailable.
+
+Run `node --test` from the hub to check flow links, wizard selection, installation and hook behavior in temporary repositories. These checks run independently of your client's trust settings.
 
 ### What the hooks enforce
 

@@ -23,7 +23,7 @@ function requestReview(event, reason) {
   }
   return {
     decision: 'block',
-    reason: reason + ' Follow skills/validate-implementation/SKILL.md. ' +
+    reason: reason + ' Follow the validate-implementation skill. ' +
       'Run affected checks and request a fresh independent reviewer for the final state. ' +
       'If genuinely blocked, report incomplete work starting with VALIDATION BLOCKED: and the specific reason.',
   };
