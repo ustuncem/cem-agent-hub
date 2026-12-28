@@ -28,7 +28,7 @@ The root [AGENTS.md](AGENTS.md) points directly to the skills in this checkout. 
 ### What the hooks enforce
 
 - `UserPromptSubmit` records the initial Git state. Unchanged work, including existing dirty files, needs no review. All Git-visible changes count here because Markdown files also control agent behavior. Each session stores only identifiers, fingerprints and decision state under the worktree's Git directory in `cem-validation/`.
-- `SubagentStart` and `SubagentStop` bind the review to a fresh subagent and the exact state it inspected. The default-agent fallback also uses its first prompt. The hook checks the verdict and four evidence fields. The reviewer judges the evidence.
+- `SubagentStart` and `SubagentStop` bind the review to a fresh subagent and the exact state it inspected. The default-agent fallback must also return the review ID supplied at startup. The hook checks the verdict and four evidence fields. The reviewer judges the evidence.
 - `Stop` requests another pass when the task changed the repository without matching approval. Fixes, staging and commits can invalidate approval. Finish other work and commit before requesting the final review. A genuine blocker may end a retry with an explicit `VALIDATION BLOCKED: <reason>` report. This never records a pass.
 
 The hooks cover one Git worktree. Ignored files and the contents of nested repositories need separate review. Disabled, untrusted or unsupported hooks cannot enforce the loop. See the Codex [hook contract](https://developers.openai.com/codex/hooks/) and [subagent configuration](https://developers.openai.com/codex/subagents/).

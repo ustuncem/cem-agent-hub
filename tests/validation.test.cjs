@@ -113,21 +113,20 @@ test('another agent, session or old turn cannot authorize the change', t => {
   blocked({ turn_id: 'next' });
 });
 
-test('a default agent must receive an explicit independent review assignment', t => {
+test('a fresh default reviewer can approve without a child prompt event', t => {
   const { edit, send, finish, blocked } = project(t);
   const child = { ...reviewer, agent_type: 'default' };
   send('UserPromptSubmit');
   edit('change');
-  send('SubagentStart', child);
-  send('UserPromptSubmit', { ...child, prompt: 'Implement this' });
-  send('UserPromptSubmit', { ...child, prompt: 'Independent final review' });
+  const first = send('SubagentStart', child);
   finish(approval, child);
   blocked();
   child.agent_id = 'fresh';
-  send('SubagentStart', child);
-  const request = send('UserPromptSubmit', { ...child, prompt: 'Independent final review\nCheck the diff.' });
-  assert.match(request.hookSpecificOutput.additionalContext, /read-only reviewer/);
-  finish(approval, child);
+  const fresh = send('SubagentStart', child);
+  const token = response => response.hookSpecificOutput.additionalContext.match(/"reviewId":"([^"]+)"/)[1];
+  finish({ ...approval, reviewId: token(first) }, child);
+  blocked();
+  finish({ ...approval, reviewId: token(fresh) }, child);
   assert.deepEqual(send('Stop'), {});
 });
 

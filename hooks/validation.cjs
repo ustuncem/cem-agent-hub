@@ -1,14 +1,14 @@
-const { createHash } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 const { mkdirSync, readFileSync, renameSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
 const { worktree, snapshot } = require('./worktree.cjs');
 
 const stages = ['structure', 'code', 'existingTests', 'changedTests'];
-const fallbackPrompt = 'Independent final review';
 
-function passed(message) {
+function passed(message, reviewId) {
   try {
     const review = JSON.parse(message);
+    if (reviewId && review.reviewId !== reviewId) return false;
     return review.verdict === 'pass' && stages.every(key =>
       typeof review[key] === 'string' && review[key].trim().length > 0);
   } catch {
@@ -61,34 +61,23 @@ function stop(event, state, current) {
 
 async function reviewEvent(event, file, state, root) {
   const { hook_event_name: kind, agent_type: role, agent_id: agent, turn_id: turn } = event;
-  // Only a fresh default agent's first assignment can select the fallback.
-  if (kind === 'SubagentStart' && role === 'default') {
-    state.candidate = { agent, turn };
+  // Codex can deliver a delegated task without a child UserPromptSubmit.
+  if (kind === 'SubagentStart' && ['default', 'reviewer'].includes(role)) {
+    const reviewId = role === 'default' ? randomUUID() : undefined;
+    state.review = { agent, role, turn, reviewId, snapshot: await snapshot(root) };
     save(file, state);
-    return {};
-  }
-  const named = kind === 'SubagentStart' && role === 'reviewer';
-  const firstPrompt = kind === 'UserPromptSubmit' && role === 'default' &&
-    state.candidate?.agent === agent && state.candidate.turn === turn;
-  if (firstPrompt) {
-    delete state.candidate;
-    save(file, state);
-    if (event.prompt?.split(/\r?\n/, 1)[0] !== fallbackPrompt) return {};
-  }
-  if (named || firstPrompt) {
-    state.review = { agent, role, turn, snapshot: await snapshot(root) };
-    save(file, state);
-    if (firstPrompt) {
-      return { hookSpecificOutput: {
-        hookEventName: kind,
-        additionalContext: 'Act as the read-only reviewer defined in .codex/agents/reviewer.toml. Follow its output contract.',
-      } };
-    }
+    if (!reviewId) return {};
+    return { hookSpecificOutput: {
+      hookEventName: kind,
+      additionalContext: 'Only if your assignment begins with "Independent final review", ' +
+        'follow .codex/agents/reviewer.toml read-only and include "reviewId":"' + reviewId + '" in the verdict.',
+    } };
   }
   const review = state.review;
   if (kind === 'SubagentStop' && review?.agent === agent &&
       review.role === role && review.turn === turn) {
-    review.approved = passed(event.last_assistant_message) && review.snapshot === await snapshot(root);
+    review.approved = passed(event.last_assistant_message, review.reviewId) &&
+      review.snapshot === await snapshot(root);
     save(file, state);
   }
   return {};
