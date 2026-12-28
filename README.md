@@ -2,12 +2,24 @@
 
 Use the same engineering defaults across projects and add project-specific guidance where needed.
 
+## Playbooks, skills and wizards
+
+When adding guidance, give each rule one home. Keep standing rules such as making atomic commits in `AGENTS.md` so every workflow inherits them.
+
+| Where it belongs | Responsibility | Example |
+| --- | --- | --- |
+| Playbook | Defines the workflow for a type of task across technologies, including when to use each skill. | A feature playbook would establish acceptance criteria before design and verify them after integration. |
+| Skill | Explains how to perform a reusable engineering activity on its own or within a playbook. | An `architect` skill would guide decisions about component boundaries, responsibilities and contracts. |
+| Wizard | A specialized skill whose sole purpose is to check generated code for recurring quality problems specific to one technology. | `dotnet-wizard` prompts reviewers to check for blocking calls in asynchronous code and repeated enumeration of LINQ queries. |
+
+The feature playbook and `architect` are proposed examples. The hub already includes the [implementation review skill](skills/validate-implementation/SKILL.md) and the .NET wizard.
+
 ## Setup model
 
 You choose the project type once during setup. The coding agent and reviewer can then follow the same instructions on every task without having to detect the project's technology stack.
 
 1. **Once per user**, setup will install the [base instructions](instructions/base/AGENTS.md) at `~/.codex/AGENTS.md`. These defaults for design, testing, verification and Git apply across all projects.
-2. **For each project**, setup will copy the selected profile from `instructions/<type>/AGENTS.md` to `AGENTS.md` at the project root. This file names the technology-specific skills (wizards) to use and when each applies.
+2. **For each project**, setup will copy the selected profile from `instructions/<type>/AGENTS.md` to `AGENTS.md` at the project root. This file names the code quality wizards to use and when each applies.
 
 For a full-stack application, set up the backend and frontend separately. For example, a .NET backend gets its profile at `backend/AGENTS.md` and a React frontend gets its own at `frontend/AGENTS.md`. Both share the global defaults.
 
@@ -15,7 +27,7 @@ The installer is planned. Cloning this repository leaves your Codex configuratio
 
 ## Project profiles and wizards
 
-The [.NET profile](instructions/dotnet/AGENTS.md) selects [`dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for design, implementation, debugging and review. The author and the independent reviewer use the same guidance on compatibility, C# idioms, analyzers, formatting and test execution.
+The [.NET profile](instructions/dotnet/AGENTS.md) selects [`dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for code quality checks during design, implementation, debugging and review. The author and the independent reviewer use the same guidance on compatibility, C# idioms, analyzers, formatting and test execution.
 
 To add a technology, write a standalone skill in `skills/<technology>-wizard/SKILL.md` and declare when to use it in the relevant `instructions/<type>/AGENTS.md`. A profile can name several wizards. Agents apply each relevant wizard alongside the shared review process. The validation skill, reviewer and hooks stay unchanged.
 
