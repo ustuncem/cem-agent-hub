@@ -2,9 +2,18 @@
 
 Use the same engineering defaults across projects and add project-specific guidance where needed.
 
-## Instructions
+## Setup model
 
-[Base instructions](instructions/base/AGENTS.md) contain the shared defaults for design, testing, verification, and Git. In Codex, the default location for this file is `~/.codex/AGENTS.md`. Cloning this repository leaves your global configuration unchanged.
+You choose the project type once during setup. The coding agent and reviewer can then follow the same instructions on every task without having to detect the project's technology stack.
+
+1. **Once per user**, setup will install the [base instructions](instructions/base/AGENTS.md) at `~/.codex/AGENTS.md`. These defaults for design, testing, verification and Git apply across all projects.
+2. **For each project**, setup will copy the selected profile from `instructions/<type>/AGENTS.md` to `AGENTS.md` at the project root. This file will specify which technology-specific skills (wizards) to use during implementation and review.
+
+For a full-stack application, set up the backend and frontend separately. For example, a .NET backend gets its profile at `backend/AGENTS.md` and a React frontend gets its own at `frontend/AGENTS.md`. Both share the global defaults.
+
+The installer is planned. Cloning this repository leaves your Codex configuration and projects unchanged.
+
+## Current profiles
 
 The .NET profile adds stack-specific guidance. The other profiles are placeholders.
 
