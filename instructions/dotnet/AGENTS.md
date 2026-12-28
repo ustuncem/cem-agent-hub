@@ -1,3 +1,3 @@
 # .NET engineering
 
-Use the `dotnet-wizard` skill when designing, implementing, debugging or reviewing .NET code, tests or build configuration. Apply its standards during both self-review and independent review.
+Apply `dotnet-wizard` quality checks to C# code, .NET tests and build configuration during design, implementation, debugging, self-review and independent review.

@@ -1,9 +1,9 @@
 ---
 name: dotnet-wizard
-description: Guide design, implementation, debugging and review in .NET projects. Use for C# code, .NET tests, builds, analyzers and project configuration.
+description: Check generated C# code, .NET tests and project settings for recurring compatibility, correctness and diagnostic issues in .NET projects.
 ---
 
-# .NET engineering
+# .NET code quality
 
 Keep the change compatible with every project that consumes it. Use the same constraints to choose an implementation and to review it.
 
@@ -11,7 +11,7 @@ Keep the change compatible with every project that consumes it. Use the same con
 
 Read the affected projects and imports, applicable `global.json`, `Directory.Build.*`, `Directory.Packages.props` and `.editorconfig`. Check the effective SDK, target frameworks, C# version, nullable settings and package versions for each affected target. Preserve shared build and NuGet configuration unless the task requires changing it.
 
-## Design and implement
+## Check the C# changes
 
 - Prefer modern C# idioms when they simplify the code and work on every affected target. Avoid upgrading the language or framework for convenience. Preserve public contracts, including how callers handle missing values and errors.
 - Model legitimate absence with nullable types. Validate input at the boundary. Use the null-forgiving operator (`!`) only when you can explain what guarantees a value is present.
@@ -20,7 +20,7 @@ Read the affected projects and imports, applicable `global.json`, `Directory.Bui
 
 Investigate methods over 30 lines, files over 150 lines, nesting deeper than three levels, more than five parameters or cyclomatic complexity over ten. Treat these as review prompts. Identify a responsibility to extract, a simpler expression or a reason to keep the code together. Avoid mechanical splits.
 
-## Diagnose failures
+## Check failure evidence
 
 Reproduce the failure with the same project, target framework and configuration. Separate restore, compilation, test discovery and assertion failures. When local and CI results differ, compare the selected SDK, evaluated project settings, runner and filters before changing code or expectations.
 

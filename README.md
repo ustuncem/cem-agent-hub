@@ -31,7 +31,7 @@ The [.NET profile](instructions/dotnet/AGENTS.md) selects [`dotnet-wizard`](skil
 
 To add a technology, write a standalone skill in `skills/<technology>-wizard/SKILL.md` and declare when to use it in the relevant `instructions/<type>/AGENTS.md`. A profile can name several wizards. Agents apply each relevant wizard alongside the shared review process. The validation skill, reviewer and hooks stay unchanged.
 
-The [Go](instructions/go/AGENTS.md), [React](instructions/react/AGENTS.md) and [React Native](instructions/react-native/AGENTS.md) profiles are placeholders.
+The [Go](instructions/go/AGENTS.md) and [TypeScript](instructions/typescript/AGENTS.md) profiles select their respective wizards. [React](instructions/react/AGENTS.md) also applies TypeScript checks to typed code. [React Native](instructions/react-native/AGENTS.md) adds native platform checks alongside the applicable React and TypeScript checks.
 
 ## Before a coding task finishes
 

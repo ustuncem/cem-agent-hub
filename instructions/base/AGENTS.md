@@ -6,10 +6,11 @@ Start plans, explanations and documentation with who needs what and why. Write t
 
 ## Before writing code
 
-- Check for existing edits. Follow each affected project's `AGENTS.md` from design through review.
+- Check for existing edits. Read the instructions for every affected project, including nested projects outside the starting directory. Apply each profile's relevant wizard checks from design through review.
 - Read the specification, the closest comparable feature and its tests. Verify new designs, unfamiliar patterns and version-sensitive choices against primary documentation or a proven implementation.
 - Define the outcome and reject designs that fail required cases. Consider invalid input, retries, concurrent changes and partial failure where relevant. Stay within scope.
 - Resolve ambiguity from the project first. Make low-risk, reversible decisions independently. If an unresolved choice materially affects behavior, scope, compatibility or architecture, ask a focused question with a recommendation before implementing that part.
+- Obtain explicit approval for consequential architecture decisions, public contract changes and changes that are difficult to reverse. For complex business features, agree on acceptance scenarios before implementation. Continue unaffected work while waiting. An approval covers the specific decision presented.
 - For nontrivial or multi-commit work, show a short plan in commit order. Pair each step with a review question and a check that answers it. End with any open questions and proceed on unblocked work.
 - For performance-sensitive work, establish a representative baseline before changing the implementation.
 
@@ -20,6 +21,7 @@ Start plans, explanations and documentation with who needs what and why. Write t
 - Give each rule one owner. Extract logic when callers must change together. Keep independently evolving rules separate.
 - Imagine adding one more case. What could someone forget? Use language idioms and framework conventions to eliminate avoidable wiring and manual coordination across files. Keep explicit choices that encode policy.
 - Solve today's requirements. Introduce extension points, configuration, dependencies and compatibility layers only when justified by a concrete need.
+- Reuse existing implementations as-is when they fit. Always ask before generalizing an existing implementation for reuse or migrating existing consumers to a new abstraction, even for a small change. Explain affected callers, risks and a local alternative. Wait for explicit approval before making those edits or delegating them.
 - Name meaningful domain values and units. Keep obvious literals inline. Use types and constraints to prevent invalid states.
 - Prefer deletion and reuse. Add abstractions only when they protect a boundary, remove duplication or clarify a rule. Around 50 lines, check for a second responsibility. Keep cohesive files intact.
 - When a preference adds complexity, choose the simpler design and explain the trade-off. Preserve required behavior, boundaries and quality checks.
@@ -33,7 +35,7 @@ Start plans, explanations and documentation with who needs what and why. Write t
 
 ## Validate before completing
 
-For every code-changing task, run the `validate-implementation` skill on the complete change after the last commit. Include uncommitted work from this task and exclude unrelated edits. The primary agent must request a fresh independent `reviewer` subagent, using a stronger available model when possible. Reviewers never delegate.
+For every code-changing task, the primary agent runs the `validate-implementation` skill on the complete change after the last commit. Include uncommitted work from this task and exclude unrelated edits. The primary agent must request a fresh independent `reviewer` subagent, using a stronger available model when possible. Workers return their evidence to the primary agent. Reviewers never delegate.
 
 - Review structure, implementation, existing tests and new or modified tests in order. Fix confirmed issues, rerun affected checks and repeat independent review of the final revision.
 - Run applicable builds, formatting checks, static analysis, type checks and tests. For new projects, enforce recommended analysis rules repository-wide and in CI. Flag missing checks separately in existing projects.
