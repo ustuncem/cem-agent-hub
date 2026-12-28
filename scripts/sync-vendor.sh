@@ -45,7 +45,6 @@ TARGETS=(
   "vercel-labs/agent-skills vercel-labs"
   "expo/skills expo plugins/expo/skills"
   "expo/skills expo plugins/expo-experiments/skills/expo-migrate-module merge-skill"
-  "expo/skills expo .claude/skills/expo-skill-eval merge-skill"
   "margelo/react-native-skills margelo"
   "DietrichGebert/ponytail dietrichgebert"
   "JuliusBrussee/caveman juliusbrussee"
