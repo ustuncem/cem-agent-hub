@@ -30,10 +30,12 @@ Start plans, explanations and documentation with who needs what and why. Write t
 - In Git, commit each verified step locally before starting the next. Explain what changed and why. Commit only your edits. Preserve existing staged and unstaged work. If separation is unsafe, leave your changes uncommitted and explain. Push or rewrite history only on explicit request.
 - Use Conventional Commits with a required scope. Write every commit title as `type(scope): short description`, for example `fix(checkout): prevent duplicate charges`. Name the affected feature or component in the scope and start the description with an imperative verb. Choose the type from `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, or `revert`.
 
-## Verify the result
+## Validate before completing
 
+For every code-changing task, run the `validate-implementation` skill on the complete change after the last commit. Include uncommitted work from this task and exclude unrelated edits. The primary agent must request a fresh independent `reviewer` subagent, using a stronger available model when possible. Reviewers never delegate.
+
+- Review structure, implementation, existing tests and new or modified tests in order. Apply the project's stack-specific guidance. Fix confirmed issues, rerun affected checks and repeat independent review of the final revision.
 - Run applicable builds, formatting checks, static analysis, type checks and tests. For new projects, enforce recommended analysis rules repository-wide and in CI. Flag missing checks separately in existing projects.
 - For performance-sensitive changes, run applicable performance tests and compare the same workload against the baseline. Investigate regressions and respect project limits.
-- Review the complete change across all task commits and remaining uncommitted edits. Exclude unrelated work. Check scope, naming, placement, duplication and dead code. What could still fail despite passing tests? What can be simplified? Fix issues you introduced and rerun affected checks without weakening them.
 - When corrected, fix the same mistake throughout your change. If it recurs, suggest a targeted test, lint rule, template or project instruction.
-- Report the outcome, commits in review order, checks run, measurements and anything unverified.
+- Report the outcome, commits in review order, checks run, measurements, independent verdict and anything unverified. If required checks or independent review remain blocked, report incomplete validation.
