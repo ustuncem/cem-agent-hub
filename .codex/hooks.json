@@ -41,8 +41,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"require(require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel']).toString().trimEnd()+'/hooks/validation.cjs')\"",
-            "timeout": 60
+            "command": "node -e \"try{require(require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel']).toString().trimEnd()+'/hooks/validation.cjs')}catch{const e=JSON.parse(require('node:fs').readFileSync(0,'utf8').trim()); console.log(JSON.stringify(e.stop_hook_active && /^VALIDATION BLOCKED: \\S/.test(e.last_assistant_message) ? {systemMessage:'Validation incomplete. Hook could not load.'} : {decision:'block',reason:'Cannot load validation hook. Repair it or report VALIDATION BLOCKED: with the reason.'}))}\"",
+            "timeout": 60,
+            "onFailure": "block"
           }
         ]
       }

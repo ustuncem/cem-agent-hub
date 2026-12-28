@@ -153,3 +153,14 @@ test('a retry cannot silently bypass review and a blocker never grants approval'
   assert.match(incomplete.systemMessage, /incomplete/);
   blocked({ stop_hook_active: true });
 });
+
+test('a broken hook cannot silently complete a turn', t => {
+  const { edit, send, blocked } = project(t);
+  send('UserPromptSubmit');
+  edit('invalid JavaScript!', 'hooks/worktree.cjs');
+  blocked();
+  const incomplete = send('Stop', {
+    stop_hook_active: true, last_assistant_message: 'VALIDATION BLOCKED: Cannot load hook',
+  });
+  assert.match(incomplete.systemMessage, /incomplete/);
+});
