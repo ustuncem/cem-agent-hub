@@ -1,0 +1,141 @@
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+
+const hook = require.resolve('../hooks/validation.cjs');
+const reviewer = { agent_id: 'child', agent_type: 'reviewer', turn_id: 'child-turn' };
+const approval = {
+  verdict: 'pass', structure: 'Single responsibility', code: 'Build and lint passed',
+  existingTests: 'Three selected tests passed', changedTests: 'Existing coverage suffices',
+};
+
+function project(t) {
+  const root = mkdtempSync(path.join(tmpdir(), 'cem review '));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const cwd = path.join(root, 'nested');
+  mkdirSync(cwd);
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Test',
+    '-c', 'user.email=test@example.invalid', ...args], { cwd: root });
+  const edit = (text, file = 'code.js') => writeFileSync(path.join(root, file), text);
+  git('init', '--quiet');
+  edit('original');
+  git('add', 'code.js');
+  git('commit', '-qm', 'baseline');
+
+  function send(hook_event_name, fields = {}) {
+    const input = { cwd, session_id: 'parent', turn_id: 'task', hook_event_name, ...fields };
+    return JSON.parse(execFileSync(process.execPath, [hook], { cwd, input: JSON.stringify(input) }));
+  }
+  const finish = (verdict, agent = reviewer) => send('SubagentStop', {
+    ...agent, last_assistant_message: JSON.stringify(verdict),
+  });
+  const blocked = (fields) => assert.equal(send('Stop', fields).decision, 'block');
+  return { git, edit, send, finish, blocked };
+}
+
+test('pre-existing edits are not a task, but changing the same dirty file is', t => {
+  const { edit, send, blocked } = project(t);
+  edit('user edit');
+  send('UserPromptSubmit');
+  assert.deepEqual(send('Stop'), {});
+  edit('agent fix');
+  send('UserPromptSubmit', { prompt: 'steering' });
+  send('UserPromptSubmit', { ...reviewer, prompt: 'child' });
+  blocked({ last_assistant_message: JSON.stringify(approval) });
+});
+
+test('a clean tree after a commit still needs a review and later commits invalidate it', t => {
+  const { git, edit, send, finish, blocked } = project(t);
+  send('UserPromptSubmit');
+  edit('first');
+  git('commit', '-qam', 'first');
+  blocked();
+  send('SubagentStart', reviewer);
+  finish(approval);
+  assert.deepEqual(send('Stop'), {});
+  edit('second');
+  git('commit', '-qam', 'second');
+  blocked({ stop_hook_active: true });
+});
+
+test('a finding, malformed review or missing evidence cannot approve staged changes', t => {
+  const { git, edit, send, finish, blocked } = project(t);
+  send('UserPromptSubmit');
+  edit('new');
+  git('add', 'code.js');
+  for (const verdict of ['pass', 'changes_requested', 'blocked']) {
+    send('SubagentStart', reviewer);
+    finish({ ...approval, verdict, changedTests: verdict === 'pass' ? ' ' : 'Redundant test' });
+    blocked();
+  }
+  send('SubagentStop', { ...reviewer, last_assistant_message: 'LGTM' });
+  blocked();
+  send('SubagentStart', { ...reviewer, agent_id: 'fresh' });
+  finish(approval, { ...reviewer, agent_id: 'fresh' });
+  assert.deepEqual(send('Stop'), {});
+});
+
+test('an untracked file must match at review start, verdict and completion', t => {
+  const { edit, send, finish, blocked } = project(t);
+  send('UserPromptSubmit');
+  edit('one', 'test case.js');
+  send('SubagentStart', reviewer);
+  edit('two', 'test case.js');
+  finish(approval);
+  blocked();
+  send('SubagentStart', reviewer);
+  finish(approval);
+  assert.deepEqual(send('Stop'), {});
+  edit('six', 'test case.js');
+  blocked();
+});
+
+test('another agent, session or old turn cannot authorize the change', t => {
+  const { edit, send, finish, blocked } = project(t);
+  send('UserPromptSubmit');
+  send('UserPromptSubmit', { session_id: 'other' });
+  edit('one');
+  send('SubagentStart', reviewer);
+  finish(approval, { ...reviewer, agent_type: 'worker' });
+  finish(approval, { ...reviewer, agent_id: 'other' });
+  finish(approval, { ...reviewer, session_id: 'other' });
+  blocked();
+  send('UserPromptSubmit', { turn_id: 'next' });
+  edit('two');
+  finish(approval);
+  blocked({ turn_id: 'next' });
+});
+
+test('a default agent must receive an explicit independent review assignment', t => {
+  const { edit, send, finish, blocked } = project(t);
+  const child = { ...reviewer, agent_type: 'default' };
+  send('UserPromptSubmit');
+  edit('change');
+  send('SubagentStart', child);
+  send('UserPromptSubmit', { ...child, prompt: 'Implement this' });
+  send('UserPromptSubmit', { ...child, prompt: 'Independent final review' });
+  finish(approval, child);
+  blocked();
+  child.agent_id = 'fresh';
+  send('SubagentStart', child);
+  const request = send('UserPromptSubmit', { ...child, prompt: 'Independent final review\nCheck the diff.' });
+  assert.match(request.hookSpecificOutput.additionalContext, /read-only reviewer/);
+  finish(approval, child);
+  assert.deepEqual(send('Stop'), {});
+});
+
+test('a retry cannot silently bypass review and a blocker never grants approval', t => {
+  const { edit, send, blocked } = project(t);
+  const reason = 'VALIDATION BLOCKED: Missing required SDK';
+  blocked();
+  send('UserPromptSubmit');
+  edit('change');
+  blocked({ last_assistant_message: reason });
+  blocked({ stop_hook_active: true, last_assistant_message: 'Done' });
+  const incomplete = send('Stop', { stop_hook_active: true, last_assistant_message: reason });
+  assert.match(incomplete.systemMessage, /incomplete/);
+  blocked({ stop_hook_active: true });
+});
