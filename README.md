@@ -14,7 +14,7 @@ Use [`$develop`](skills/develop/SKILL.md) as the entry point for work across pro
 | `$develop Reduce checkout latency for large baskets.` | [Performance](skills/develop/flows/performance.md) |
 | `$develop Why does checkout load the customer twice?` | [Investigation](skills/develop/flows/investigation.md), read-only |
 
-For a complex feature, agree on acceptance scenarios first. The supervisor runs independent pieces in parallel when available, reviews each piece before releasing dependent work and decides what regression coverage adds value. It then verifies the complete journey and requests an independent review. The [engineering defaults](instructions/base/AGENTS.md) specify when work needs explicit approval, including before generalizing existing code or migrating its callers.
+For a complex feature, agree on acceptance scenarios first. Before each piece starts, the supervisor decides how to check it. Use test-first development when a focused test can reliably expose missing behavior or reproduce a bug. The supervisor runs independent pieces in parallel when available, reviews each piece and commits verified work locally in dependency order. It then verifies the complete journey and requests an independent review. The [engineering defaults](instructions/base/AGENTS.md) specify when work needs explicit approval, including before generalizing existing code or migrating its callers.
 
 Start `$develop` at `xhigh` to let the supervisor make design and coverage decisions directly. It assigns [reasoning effort by responsibility](skills/develop/SKILL.md#reasoning-effort) so routine implementation can use a lower setting while complex work gets closer review.
 

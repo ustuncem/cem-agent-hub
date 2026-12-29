@@ -20,6 +20,14 @@ test('every profile names available code quality wizards', () => {
   }
 });
 
+test('develop routes each piece through coverage selection before implementation', () => {
+  const steps = read(path.join(skills, 'develop/SKILL.md')).split(/\r?\n/)
+    .filter(line => /^\d+\. /.test(line));
+  const coverage = steps.findIndex(line => line.includes('](../testing/SKILL.md)'));
+  const implementation = steps.findIndex(line => line.includes('](../implement-slice/SKILL.md)'));
+  assert.ok(coverage >= 0 && coverage < implementation, 'Choose coverage before assigning the piece');
+});
+
 test('the entry point reaches every flow and its local instructions travel with the skills', () => {
   const develop = path.join(skills, 'develop');
   const pending = [path.join(develop, 'SKILL.md')];
