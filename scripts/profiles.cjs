@@ -13,9 +13,16 @@ function isSkillMetadata(parts) {
   return parts.length === 3 && parts[1] === 'agents' && parts[2] === 'openai.yaml';
 }
 
-function projectFiles(profile, global) {
+function projectFiles({ profiles, projects }, global) {
   const files = new Map();
-  files.set('AGENTS.md', (global ? '' : defaults.trimEnd() + '\n\n') + instructions(profile));
+  if (projects) {
+    if (!global) files.set('AGENTS.md', defaults);
+    for (const [directory, profile] of Object.entries(projects)) {
+      files.set(directory + '/AGENTS.md', instructions(profile));
+    }
+  } else {
+    files.set('AGENTS.md', (global ? '' : defaults.trimEnd() + '\n\n') + instructions(profiles[0]));
+  }
   for (const file of ['hooks/validation.cjs', 'hooks/worktree.cjs', '.codex/hooks.json']) {
     files.set(file, read(file));
   }

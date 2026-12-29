@@ -103,6 +103,115 @@ test('global setup shares the union of selected profiles while each project keep
   }
 });
 
+test('--path installs separate instructions and updates all projects from the Git root', t => {
+  const { root, home, install, run } = fixture(t);
+  const api = 'services/identity';
+  mkdirSync(path.join(root, api), { recursive: true });
+  mkdirSync(path.join(root, 'business'));
+  const dotnet = ['init', 'dotnet', '--path', api];
+  assert.match(install(...dotnet, '--dry-run'), /Would create .*identity[/\\]AGENTS\.md/);
+  assert.deepEqual(readdirSync(root).sort(), ['.git', 'business', 'services']);
+  install(...dotnet);
+  install('init', 'go', '--path', 'business');
+  assert.match(install('init', 'dotnet', '--path', './services/identity/'), /Already up to date/);
+  const record = read(path.join(root, state));
+  assert.deepEqual(JSON.parse(record).projects, { [api]: 'dotnet', business: 'go' });
+  assert.equal(run('update', '--path', api).status, 1);
+  assert.equal(run('init', 'go', '--path', api).status, 1);
+  assert.equal(run('init', 'dotnet').status, 1);
+  assert.equal(read(path.join(root, state)), record);
+  checkAssets(root, ['dotnet', 'go'], ['aaronontheweb', 'dotnet', 'openai']);
+  assert.deepEqual(readdirSync(home), []);
+  assert.ok(existsSync(path.join(root, '.codex/hooks.json')));
+  assert.ok(existsSync(path.join(root, '.codex/agents/reviewer.toml')));
+  const identity = path.join(root, api, 'AGENTS.md');
+  const business = path.join(root, 'business/AGENTS.md');
+  rmSync(identity);
+  writeFileSync(business, 'local changes');
+  assert.match(run('update').stderr, /Conflict.*business/);
+  assert.ok(!existsSync(identity));
+  assert.equal(read(business), 'local changes');
+  rmSync(business);
+  assert.match(install('update', '--dry-run'), /Would create .*identity/);
+  assert.ok(!existsSync(identity) && !existsSync(business));
+  install('update');
+  for (const [folder, profile] of [['', 'base'], [api, 'dotnet'], ['business', 'go']]) {
+    assert.equal(read(path.join(root, folder, 'AGENTS.md')),
+      read(path.join(hub, 'instructions', profile, 'AGENTS.md')));
+    if (folder) assert.deepEqual(readdirSync(path.join(root, folder)), ['AGENTS.md']);
+  }
+  assert.match(install('update'), /Already up to date/);
+});
+
+test('--path with --global shares wizards and leaves repository defaults to the user', t => {
+  const { root, home, codex, install, run } = fixture(t);
+  const instructions = path.join(root, 'AGENTS.md');
+  writeFileSync(instructions, 'project rules');
+  mkdirSync(path.join(root, 'api'));
+  mkdirSync(path.join(root, 'web app'));
+  const override = path.join(root, 'api/AGENTS.override.md');
+  writeFileSync(override, 'local override');
+  const args = ['init', 'go', '--path', 'api', '--global'];
+  assert.match(run(...args).stderr, /override/);
+  assert.deepEqual(readdirSync(home), []);
+  rmSync(override);
+  install(...args);
+  install('init', 'react', '--global', '--path', 'web app');
+  for (const [folder, profile] of [['api', 'go'], ['web app', 'react']]) {
+    assert.equal(read(path.join(root, folder, 'AGENTS.md')),
+      read(path.join(hub, 'instructions', profile, 'AGENTS.md')));
+  }
+  checkAssets(home, ['go', 'react', 'typescript'], ['cursor']);
+  assert.equal(read(path.join(codex, 'AGENTS.md')), read(path.join(hub, 'instructions/base/AGENTS.md')));
+  assert.ok(!existsSync(path.join(root, '.agents')));
+  assert.equal(read(instructions), 'project rules');
+  assert.match(install('update', '--global'), /Already up to date/);
+});
+
+test('--path rejects unsafe destinations and existing instructions before installing anything', t => {
+  const { root, home, run } = fixture(t);
+  const folder = path.join(root, 'api');
+  mkdirSync(folder);
+  execFileSync('git', ['init', '--quiet', path.join(root, 'nested')]);
+  for (const name of ['', '.', '..', '../user', 'api/../api', folder, 'missing', '.git', 'nested']) {
+    assert.equal(run('init', 'go', '--path', name).status, 1, name);
+  }
+  assert.equal(run('init', 'go', '--path', 'api', '--path', 'api').status, 1);
+  for (const dir of [root, folder]) {
+    const instructions = path.join(dir, 'AGENTS.md');
+    writeFileSync(instructions, 'custom');
+    assert.match(run('init', 'go', '--path', 'api').stderr, /Conflict.*AGENTS\.md/);
+    assert.equal(read(instructions), 'custom');
+    rmSync(instructions);
+  }
+  assert.deepEqual(readdirSync(home), []);
+  assert.deepEqual(readdirSync(root).sort(), ['.git', 'api', 'nested']);
+  assert.deepEqual(readdirSync(folder), []);
+});
+
+test('update validates saved project paths and refuses redirects or deleted directories', t => {
+  const { root, home, install, run } = fixture(t);
+  const api = path.join(root, 'api');
+  mkdirSync(api);
+  install('init', 'go', '--path', 'api');
+  const manifest = path.join(root, state);
+  const saved = read(manifest);
+  const invalid = JSON.parse(saved);
+  invalid.projects = { '../user': 'go' };
+  invalid.files['../user/AGENTS.md'] = invalid.files['api/AGENTS.md'];
+  delete invalid.files['api/AGENTS.md'];
+  writeFileSync(manifest, JSON.stringify(invalid));
+  assert.equal(run('update').status, 1);
+  writeFileSync(manifest, saved);
+  renameSync(api, path.join(root, 'moved'));
+  assert.equal(run('update').status, 1);
+  assert.ok(!existsSync(api));
+  symlinkSync(home, api, process.platform === 'win32' ? 'junction' : 'dir');
+  assert.equal(run('update').status, 1);
+  assert.deepEqual(readdirSync(home), []);
+  assert.equal(read(manifest), saved);
+});
+
 test('preview, invalid requests and conflicts leave both scopes untouched', t => {
   const { root, home, run, install } = fixture(t);
   assert.match(install('init', 'react', '--global', '--dry-run'), /Would create .*react-wizard/);
@@ -204,6 +313,9 @@ test('an invalid project manifest cannot choose arbitrary files to delete or wri
   install('init', 'go');
   assert.equal(run('update', 'dotnet').status, 1);
   assert.equal(run('init', 'dotnet').status, 1);
+  mkdirSync(path.join(root, 'api'));
+  assert.equal(run('init', 'go', '--path', 'api').status, 1);
+  assert.ok(!existsSync(path.join(root, 'api/AGENTS.md')));
   assert.equal(run('update', '--global').status, 1);
   const manifest = path.join(root, state);
   const saved = JSON.parse(read(manifest));

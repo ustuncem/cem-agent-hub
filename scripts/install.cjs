@@ -4,7 +4,8 @@ const { constants, copyFileSync, lstatSync, mkdirSync, readFileSync, renameSync,
 const { homedir } = require('node:os');
 const path = require('node:path');
 const { version } = require('../package.json');
-const { profiles, defaults, projectFiles, skillFiles, isSkillMetadata } = require('./profiles.cjs');
+const { defaults, projectFiles, skillFiles, isSkillMetadata } = require('./profiles.cjs');
+const { validSelection, selectProjects } = require('./projects.cjs');
 
 function current(file) {
   for (let dir = path.dirname(file); dir !== path.dirname(dir); dir = path.dirname(dir)) {
@@ -27,10 +28,7 @@ function load(file, scope) {
     throw new Error('Invalid installation record at ' + file);
   }
   if (state?.scope !== scope || typeof state.version !== 'string' || !state.version ||
-      !Array.isArray(state.profiles) || !state.profiles.length ||
-      !state.profiles.every(name => profiles.includes(name)) ||
-      (scope !== 'shared' && state.profiles.length !== 1) ||
-      !state.files?.['AGENTS.md'] ||
+      !validSelection(state) ||
       !Object.values(state.files).every(hash => typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash))) {
     throw new Error('Invalid installation or different scope at ' + file + '. Check --global.');
   }
@@ -74,10 +72,12 @@ function digest(name, bytes) {
   return createHash('sha256').update(content).digest('hex');
 }
 
-function plan(root, scope, selected, files, manifest, previous) {
+function plan(root, scope, selection, files, manifest, previous) {
   const instructions = scope === 'shared' ? process.env.CODEX_HOME || path.join(root, '.codex') : root;
-  const override = path.resolve(instructions, 'AGENTS.override.md');
-  if (current(override)) throw new Error('Existing override takes priority at ' + override);
+  for (const directory of ['', ...Object.keys(selection.projects ?? {})]) {
+    const override = path.resolve(instructions, directory, 'AGENTS.override.md');
+    if (current(override)) throw new Error('Existing override takes priority at ' + override);
+  }
   const changes = retiredFiles(root, scope, files, previous);
   const hashes = {};
   for (const name of [...files.keys()].sort()) {
@@ -92,7 +92,7 @@ function plan(root, scope, selected, files, manifest, previous) {
     }
     changes.push({ file, before, data });
   }
-  const state = { version, scope, profiles: selected, files: hashes };
+  const state = { version, scope, ...selection, files: hashes };
   const data = JSON.stringify(state, null, 2) + '\n';
   if (previous?.bytes.toString().replaceAll('\r\n', '\n') !== data) {
     changes.push({ file: manifest, before: previous?.bytes, data });
@@ -118,32 +118,30 @@ function write({ file, before, data }) {
   }
 }
 
-function install(root, { profile, global, dryRun }) {
+function install(root, { profile, directory, global, dryRun }) {
   const manifest = path.join(root, '.codex/cem-agent-hub.json');
   const scope = global ? 'global' : 'local';
   const previous = load(manifest, scope);
-  profile ??= previous?.profiles[0];
-  if (!profile) throw new Error('No installation found. Run cem-agent-hub init <profile> first.');
-  if (previous && previous.profiles[0] !== profile) {
-    throw new Error('Project already uses profile ' + previous.profiles[0]);
-  }
-  const files = projectFiles(profile, global);
+  const selection = selectProjects(root, previous, profile, directory);
+  const selected = selection.profiles ?? Object.values(selection.projects);
+  const files = projectFiles(selection, global);
   const changes = [];
   if (global) {
     const home = homedir();
-    if (!path.relative(root, process.env.CODEX_HOME || path.join(home, '.codex'))) {
+    const codex = process.env.CODEX_HOME || path.join(home, '.codex');
+    if (['', ...Object.keys(selection.projects ?? {})].some(dir => !path.relative(path.join(root, dir), codex))) {
       throw new Error('CODEX_HOME and the project cannot share AGENTS.md.');
     }
     const shared = path.join(home, '.agents/cem-agent-hub.json');
     const installed = load(shared, 'shared');
-    const selected = [...new Set([...(installed?.profiles || []), profile])].sort();
-    const assets = skillFiles(selected);
+    const profiles = [...new Set([...(installed?.profiles || []), ...selected])].sort();
+    const assets = skillFiles(profiles);
     assets.set('AGENTS.md', defaults);
-    changes.push(...plan(home, 'shared', selected, assets, shared, installed));
+    changes.push(...plan(home, 'shared', { profiles }, assets, shared, installed));
   } else {
-    for (const [name, data] of skillFiles([profile])) files.set(name, data);
+    for (const [name, data] of skillFiles(selected)) files.set(name, data);
   }
-  changes.push(...plan(root, scope, [profile], files, manifest, previous));
+  changes.push(...plan(root, scope, selection, files, manifest, previous));
   for (const change of changes) {
     if (!dryRun) write(change);
     const action = change.data === undefined ? ['Would remove', 'Removed']

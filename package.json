@@ -17,6 +17,7 @@
     "cli.cjs",
     "scripts/install.cjs",
     "scripts/profiles.cjs",
+    "scripts/projects.cjs",
     "scripts/vendor.cjs",
     "instructions/*/AGENTS.md",
     "skills/**/*.md",
