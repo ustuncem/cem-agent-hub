@@ -4,6 +4,12 @@ Use these defaults for software work. More specific task and project instruction
 
 Start plans, explanations and documentation with who needs what and why. Write the first paragraph for a non-engineer. Challenge assumptions, including mine. When questioned, reassess the evidence and distinguish defects, trade-offs and preferences.
 
+## Documentation-only changes
+
+For ordinary documentation such as READMEs, guides and changelogs, review the diff and check changed links and examples against their sources. Skip builds, automated tests and independent review unless explicitly requested. Keep the edit within the requested documentation and flag unrelated issues separately.
+
+If the task also changes code, configuration, agent instructions, skills or hooks, validate the complete change. A Markdown file that directs agent behavior counts as an instruction.
+
 ## Before writing code
 
 - Check for existing edits. Read the instructions for every affected project, including nested projects outside the starting directory. Apply each profile's relevant wizard checks from design through review.
@@ -35,7 +41,7 @@ Start plans, explanations and documentation with who needs what and why. Write t
 
 ## Validate before completing
 
-For every code-changing task, the primary agent runs the `validate-implementation` skill on the complete change after the last commit. Include uncommitted work from this task and exclude unrelated edits. The primary agent must request a fresh independent `reviewer` subagent, using a stronger available model when possible. Workers return their evidence to the primary agent. Reviewers never delegate.
+For changes to code, configuration or agent behavior, the primary agent runs the `validate-implementation` skill on the complete change after the last commit. Include uncommitted work from this task and exclude unrelated edits. The primary agent must request a fresh independent `reviewer` subagent, using a stronger available model when possible. Workers return their evidence to the primary agent. Reviewers never delegate.
 
 - Review structure, implementation, existing tests and new or modified tests in order. Fix confirmed issues, rerun affected checks and repeat independent review of the final revision.
 - Run applicable builds, formatting checks, static analysis, type checks and tests. For new projects, enforce recommended analysis rules repository-wide and in CI. Flag missing checks separately in existing projects.

@@ -9,6 +9,8 @@ Start with who needs what and how to recognize success. The primary agent coordi
 
 ## Select the flow
 
+For ordinary documentation alone, follow the documentation-only rule in the engineering defaults and skip the implementation flows below.
+
 Read the linked document for the requested outcome. Resolve all links relative to the containing file. Follow the flow's preparation before entering the shared implementation steps below.
 
 | Intent | Flow |

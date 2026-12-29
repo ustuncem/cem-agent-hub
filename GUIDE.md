@@ -157,6 +157,8 @@ The [weekly workflow](.github/workflows/vendor-updates.yml) checks the default b
 
 ## Before a coding task finishes
 
+For ordinary documentation alone, Codex reviews the wording, links and examples. It skips builds, automated tests and independent review unless you ask for them. Changes to code, configuration, agent instructions, skills or hooks still require validation, including when they accompany a documentation edit.
+
 The [implementation review](skills/validate-implementation/SKILL.md) checks structure, code quality, existing tests and the value of changed tests. An [independent reviewer](.codex/agents/reviewer.toml) checks the final change and its evidence against each affected project's instructions. Its instructions require read-only work. It inherits the session's permissions.
 
 ### Enable in local Codex
@@ -171,8 +173,9 @@ Run `npm test` from the hub to check flow links, wizard selection, installation 
 
 ### What the hooks enforce
 
-- `UserPromptSubmit` records the initial Git state. Unchanged work, including existing dirty files, needs no review. All Git-visible changes count here because Markdown files also control agent behavior. Each session stores only identifiers, fingerprints and decision state under the worktree's Git directory in `cem-validation/`.
+- `UserPromptSubmit` records the initial Git state. Unchanged work, including existing dirty files, needs no review. Each session stores only identifiers, fingerprints and decision state under the worktree's Git directory in `cem-validation/`.
 - `SubagentStart` and `SubagentStop` bind the review to a fresh subagent and the exact state it inspected. The default-agent fallback must also return the review ID supplied at startup. The hook checks the verdict and four evidence fields. The reviewer judges the evidence.
-- `Stop` requests another pass when the task changed the repository without matching approval. Fixes, staging and commits can invalidate approval. Finish other work and commit before requesting the final review. A genuine blocker may end a retry with an explicit `VALIDATION BLOCKED: <reason>` report. This never records a pass.
+- `Stop` compares pending and committed changes with the initial state. The [hook](hooks/worktree.cjs) recognizes ordinary README, GUIDE, CHANGELOG and CONTRIBUTING files and Markdown or reStructuredText pages under `docs/` or `guides/`. It keeps agent instructions, skills, hooks and executable files subject to review. Unrecognized paths require review.
+- For mixed changes, approval covers the entire change, including documentation. Fixes, staging and commits can invalidate approval. Finish other work and commit before requesting the final review. A genuine blocker may end a retry with an explicit `VALIDATION BLOCKED: <reason>` report. This never records a pass.
 
 The hooks cover one Git worktree. Ignored files and the contents of nested repositories need separate review. Disabled, untrusted or unsupported hooks cannot enforce the loop. See the Codex [hook contract](https://developers.openai.com/codex/hooks/) and [subagent configuration](https://developers.openai.com/codex/subagents/).
