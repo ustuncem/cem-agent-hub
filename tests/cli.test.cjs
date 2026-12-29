@@ -339,7 +339,7 @@ test('an invalid project manifest cannot choose arbitrary files to delete or wri
 });
 
 test('the npm tarball runs offline with npx outside the hub checkout', t => {
-  const { root, directory, env } = fixture(t);
+  const { root, directory, env, project } = fixture(t);
   env.npm_config_cache = path.join(directory, 'npm cache');
   env.npm_config_offline = 'true';
   const [packed] = JSON.parse(execSync('npm pack --json --ignore-scripts', {
@@ -354,4 +354,14 @@ test('the npm tarball runs offline with npx outside the hub checkout', t => {
   execSync('npx --yes ./hub.tgz init dotnet', options);
   checkAssets(root, ['dotnet'], ['aaronontheweb', 'dotnet', 'openai']);
   assert.match(execSync('npx --yes ./hub.tgz update', options), /Already up to date/);
+
+  const multi = project('services').root;
+  mkdirSync(path.join(multi, 'identity'));
+  mkdirSync(path.join(multi, 'business'));
+  cpSync(path.join(root, 'hub.tgz'), path.join(multi, 'hub.tgz'));
+  const services = { cwd: multi, env, encoding: 'utf8' };
+  execSync('npx --yes ./hub.tgz init dotnet --path identity', services);
+  execSync('npx --yes ./hub.tgz init go --path business', services);
+  checkAssets(multi, ['dotnet', 'go'], ['aaronontheweb', 'dotnet', 'openai']);
+  assert.match(execSync('npx --yes ./hub.tgz update', services), /Already up to date/);
 });

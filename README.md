@@ -4,7 +4,7 @@ Teams can give Codex the same engineering defaults across projects and choose th
 
 ## Install with the CLI
 
-Use Git, Node.js 22 or newer and npm. Run the CLI at the root of the target Git worktree. Choose one profile per worktree from `dotnet`, `go`, `typescript`, `react` or `react-native`.
+Use Git, Node.js 22 or newer and npm. Run the CLI at the root of the target Git worktree. Choose a profile for the whole repository or [assign profiles by directory](#install-in-a-multi-project-repository). Available profiles are `dotnet`, `go`, `typescript`, `react` and `react-native`.
 
 To try a build before publication, run `npm pack` in the hub checkout. From the target repository, pass the resulting tarball to `npx`. Use the actual path and filename printed by npm.
 
@@ -31,6 +31,21 @@ Review the generated files, [enable the hooks](#enable-in-local-codex) and commi
 
 For example, `react-native` also installs the React and TypeScript wizards and their Cursor references. The Go profile needs no vendor files. The package bundles all profiles so installation can verify and copy the selected references offline.
 
+### Install in a multi-project repository
+
+When projects use different technologies, run `init` once per directory from the same Git root. For an Identity service in .NET and a Business service in Go, run
+
+```sh
+npx cem-agent-hub init dotnet --path identity
+npx cem-agent-hub init go --path business
+```
+
+The root `AGENTS.md` contains the engineering defaults. Each directory gets its own profile in `identity/AGENTS.md` or `business/AGENTS.md`. The projects share one set of hooks, a reviewer and the skills and references needed by both profiles. With `--global`, defaults and skills live in your user directories and the CLI leaves the root `AGENTS.md` alone.
+
+Use existing directories relative to the Git root, matching their spelling on disk. Paths can span several levels. The CLI rejects links, nested Git repositories and paths outside the worktree. Choose either a root profile or `--path` projects for a worktree. Each path keeps its assigned profile.
+
+Add `--dry-run` to preview either command. A conflicting `AGENTS.md` stops installation before any writes. The CLI saves the directory assignments in `.codex/cem-agent-hub.json`. Run `update` once at the root to refresh every registered project.
+
 ### Share skills across projects
 
 Use `npx cem-agent-hub init dotnet --global` to share the defaults in `$CODEX_HOME/AGENTS.md` (normally `~/.codex/AGENTS.md`) and the skills and vendors under `~/.agents/`. The profile, reviewer, hooks and project installation record stay in the repository. Each developer using this mode needs to initialize their own shared files.
@@ -39,7 +54,7 @@ Adding another project with `--global` keeps previously selected profiles availa
 
 ### Update a CLI installation
 
-Run the new package from the same Git root. The CLI reads the saved profile and applies the contents of the version you run. For a published release, use
+Run the new package from the same Git root. The CLI reads the saved profiles and applies the contents of the version you run. For a published release, use
 
 ```sh
 npx cem-agent-hub@latest update --dry-run
@@ -86,7 +101,7 @@ For test-first development, [tdd](skills/tdd/SKILL.md) exercises one behavior at
 
 ## Setup from a checkout
 
-The original [setup.cjs](setup.cjs) remains available for projects that need separate profiles in nested directories. It installs all skills and vendors for the user and does not create CLI update records. Use Git and Node.js 22 or newer. Preview either command with `--dry-run`.
+The original [setup.cjs](setup.cjs) remains available for manual installations from a checkout. It installs all skills and vendors for the user and does not create CLI update records. Use Git and Node.js 22 or newer. Preview either command with `--dry-run`.
 
 ### Once per user
 
