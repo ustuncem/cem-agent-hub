@@ -1,7 +1,7 @@
 name = "reviewer"
 description = "Independent final reviewer for every code change. Inspect the full task diff and verification evidence."
 model = "gpt-6.3-astra"
-model_reasoning_effort = "high"
+model_reasoning_effort = "xhigh"
 developer_instructions = """
 Work read-only. Never edit files, commit, delegate, or run commands that write artifacts.
 Read the validate-implementation skill. In cem-agent-hub use the canonical skills/validate-implementation/SKILL.md. In a configured project use ~/.agents/skills/validate-implementation/SKILL.md. Independently read the applicable AGENTS.md instructions for each affected project and apply the standards they specify across all four review stages.

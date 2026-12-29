@@ -80,7 +80,7 @@ The [implementation review](skills/validate-implementation/SKILL.md) checks stru
 2. Review [the hook commands](.codex/hooks.json) and [their implementation](hooks/validation.cjs). In the Codex CLI, use `/hooks` to trust all four project hooks. Start a new conversation. Repeat the trust review when a hook definition changes.
 3. In the new conversation, confirm `$develop` is available. Try the read-only investigation example first. Check that the project hooks are trusted and the reviewer is available before your first change.
 
-This hub's [AGENTS.md](AGENTS.md) points directly to the canonical skills in this checkout. The reviewer requests GPT-6.3 Astra with high reasoning effort. The validation skill describes the fallback when named profiles or that model are unavailable.
+This hub's [AGENTS.md](AGENTS.md) points directly to the canonical skills in this checkout. The independent final reviewer requests GPT-6.3 Astra with `xhigh` reasoning effort. The validation skill describes the fallback when named profiles or that model are unavailable.
 
 Run `node --test` from the hub to check flow links, wizard selection, installation and hook behavior in temporary repositories. These checks run independently of your client's trust settings.
 
