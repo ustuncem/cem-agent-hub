@@ -44,4 +44,6 @@ Turn the answers into concrete acceptance scenarios. Resolve conflicts between o
 
 ## Hand off to develop
 
-Once the user agrees on the outcome and authorizes implementation, pass the scope, evidence, chosen strategy, constraints, scenarios and outstanding approvals to [develop](../develop/SKILL.md). Start an agreed rewrite from the verified requirements with the Feature flow. For other work, let develop select the flow by outcome. Preserve its normal approval and verification steps.
+Once the user agrees on the outcome and authorizes implementation, pass the scope, evidence, chosen strategy, constraints, scenarios and outstanding approvals to [develop](../develop/SKILL.md). Let develop select the flow by outcome and follow its approval and verification steps.
+
+Start a rewrite from verified requirements. A rewrite that must preserve behavior still needs the Refactoring flow to capture and replay the original behavior. Use the Feature flow for deliberate changes to behavior.
