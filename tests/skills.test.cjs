@@ -28,6 +28,11 @@ test('develop routes each piece through coverage selection before implementation
   assert.ok(coverage >= 0 && coverage < implementation, 'Choose coverage before assigning the piece');
 });
 
+test('deslop links to the develop workflow for implementation', () => {
+  const deslop = read(path.join(skills, 'deslop/SKILL.md'));
+  assert.ok(deslop.includes('](../develop/SKILL.md)'));
+});
+
 test('the entry point reaches every flow and its local instructions travel with the skills', () => {
   const develop = path.join(skills, 'develop');
   const pending = [path.join(develop, 'SKILL.md')];

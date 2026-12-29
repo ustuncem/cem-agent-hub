@@ -40,7 +40,7 @@ function fixture(t) {
 function checkAssets(root, wizards, owners) {
   const skills = path.join(root, '.agents/skills');
   const vendor = path.join(root, '.agents/vendor');
-  for (const file of ['develop/flows/feature.md', 'grill-me/SKILL.md',
+  for (const file of ['deslop/SKILL.md', 'develop/flows/feature.md', 'grill-me/SKILL.md',
     'grill-me/agents/openai.yaml', 'grill-me/LICENSE.md']) {
     assert.equal(read(path.join(skills, file)), read(path.join(hub, 'skills', file)));
   }

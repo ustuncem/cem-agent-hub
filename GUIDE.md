@@ -71,6 +71,10 @@ Both commands check for conflicts before writing. Repeating `init` with the same
 
 To challenge a plan before building it, try `$grill-me Stress-test my account invitation design.` The [interview](skills/grill-me/SKILL.md) groups independent questions into rounds, recommends an answer for each and waits for your decisions. It ends with a summary for you to confirm. Every profile includes this standalone adaptation of Matt Pocock's [MIT-licensed interview](skills/grill-me/LICENSE.md). Invoke it explicitly when you want a session.
 
+To decide what to keep or rebuild, try [`$deslop`](skills/deslop/SKILL.md) with a specific target. `$deslop Assess the auth feature.` scores auth alone, even when it shares code with other features. For a repository-wide score, ask for `$deslop Assess the entire repository.` Both examples stop after the assessment.
+
+For a cleanup, try `$deslop Help me improve auth.` You get the score and evidence first. Below 5/10, the agent asks you to seriously consider a rewrite of the requested scope. It then asks about your technical, architectural and business goals and hands the work to `$develop` once you approve implementation.
+
 Use [`$develop`](skills/develop/SKILL.md) as the entry point for work across projects. In a checkout without installed skills, ask the agent to read `skills/develop/SKILL.md` directly.
 
 | Request | Flow |
