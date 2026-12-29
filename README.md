@@ -62,9 +62,11 @@ For other conflicts, compare the source and destination before proceeding. If yo
 
 The [.NET profile](instructions/dotnet/AGENTS.md) selects [`dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for code quality checks during design, implementation, debugging and review. The author and the independent reviewer use the same guidance on compatibility, C# idioms, analyzers, formatting and test execution.
 
-To add a technology, write a standalone skill in `skills/<technology>-wizard/SKILL.md` and declare when to use it in the relevant `instructions/<type>/AGENTS.md`. A profile can name several wizards. Agents apply each relevant wizard alongside the shared review process. The validation skill, reviewer and hooks stay unchanged.
+To add a technology, start with an existing skill if it covers the checks you need. Keep the entry point in `skills/<technology>-wizard/SKILL.md` and declare when to use it in the relevant `instructions/<type>/AGENTS.md`. A profile can name several wizards. Agents apply each relevant wizard alongside the shared review process. The validation skill, reviewer and hooks stay unchanged.
 
 The [Go](instructions/go/AGENTS.md) and [TypeScript](instructions/typescript/AGENTS.md) profiles select their respective wizards. [React](instructions/react/AGENTS.md) also applies TypeScript checks to typed code. [React Native](instructions/react-native/AGENTS.md) adds native platform checks alongside the applicable React and TypeScript checks.
+
+The [TypeScript wizard](skills/typescript-wizard/SKILL.md) checks the project's compiler version, settings and verification commands. It uses [selected pstack patterns](skills/typescript-wizard/references/pstack.md) for type design and runtime validation. User setup copies the reference and its MIT notice with the wizard for offline use. To update it, compare the selected examples with the pinned source, review upstream changes against the wizard's checks and update the source links and license together.
 
 ## Before a coding task finishes
 

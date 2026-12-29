@@ -31,7 +31,7 @@ function fixture(t) {
 const read = file => readFileSync(file, 'utf8');
 const source = file => read(path.resolve(__dirname, '..', file));
 
-test('user preview is read-only and installation includes flows and their sibling skills', t => {
+test('user preview is read-only and installation includes flows, skills and wizard references', t => {
   const { home, install } = fixture(t);
   const skills = path.join(home, '.agents/skills');
   const defaults = path.join(home, 'codex/AGENTS.md');
@@ -40,9 +40,11 @@ test('user preview is read-only and installation includes flows and their siblin
   install('user');
   assert.equal(read(defaults), source('instructions/base/AGENTS.md'));
   for (const file of ['develop/SKILL.md', 'develop/flows/feature.md',
-    'validate-implementation/SKILL.md', 'dotnet-wizard/SKILL.md']) {
+    'validate-implementation/SKILL.md', 'dotnet-wizard/SKILL.md',
+    'typescript-wizard/SKILL.md', 'typescript-wizard/references/pstack.md']) {
     assert.equal(read(path.join(skills, file)), source('skills/' + file));
   }
+  assert.match(read(path.join(skills, 'typescript-wizard/SKILL.md')), /\]\(references\/pstack\.md\)/);
   assert.match(install('user'), /Already up to date/);
 });
 
