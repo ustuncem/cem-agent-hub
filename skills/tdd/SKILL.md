@@ -1,5 +1,5 @@
 ---
-name: cem-tdd
+name: tdd
 description: Implement an agreed behavior or bug fix test-first. Run one focused regression test before and after the smallest change that satisfies it.
 ---
 

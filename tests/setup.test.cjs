@@ -47,19 +47,25 @@ test('user preview is read-only and installation includes flows and skills', t =
   assert.match(install('user'), /Already up to date/);
 });
 
-test('hub skills coexist with standalone skills in the same user installation', t => {
-  const { home, install } = fixture(t);
+test('setup preserves standalone research and tdd until they are removed', t => {
+  const { home, setup, install } = fixture(t);
   const skills = path.join(home, '.agents/skills');
   const names = ['research', 'tdd'];
   for (const name of names) {
     mkdirSync(path.join(skills, name), { recursive: true });
     writeFileSync(path.join(skills, name, 'SKILL.md'), 'personal ' + name);
   }
+  assert.equal(setup('user').status, 1);
+  assert.ok(!existsSync(path.join(skills, 'develop/SKILL.md')));
+  for (const name of names) {
+    const file = path.join(skills, name, 'SKILL.md');
+    assert.equal(read(file), 'personal ' + name);
+    rmSync(file);
+  }
   install('user');
   for (const name of names) {
-    assert.equal(read(path.join(skills, name, 'SKILL.md')), 'personal ' + name);
-    const hubSkill = read(path.join(skills, 'cem-' + name, 'SKILL.md'));
-    assert.ok(hubSkill.split(/\r?\n/).includes('name: cem-' + name), name);
+    const hubSkill = read(path.join(skills, name, 'SKILL.md'));
+    assert.ok(hubSkill.split(/\r?\n/).includes('name: ' + name), name);
   }
 });
 

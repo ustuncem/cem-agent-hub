@@ -53,7 +53,7 @@ test('the entry point reaches every flow and its local instructions travel with 
   for (const name of readdirSync(flows)) {
     assert.ok(visited.has(path.join(flows, name)), 'Unreachable flow ' + name);
   }
-  for (const name of ['cem-research', 'cem-tdd']) {
+  for (const name of ['research', 'tdd']) {
     assert.ok(visited.has(path.join(skills, name, 'SKILL.md')), 'Unreachable skill ' + name);
   }
 });

@@ -18,7 +18,7 @@ For a complex feature, agree on acceptance scenarios first. Before each piece st
 
 Start `$develop` at `xhigh` to let the supervisor make design and coverage decisions directly. It assigns [reasoning effort by responsibility](skills/develop/SKILL.md#reasoning-effort) so routine implementation can use a lower setting while complex work gets closer review.
 
-For complex investigations, [cem-research](skills/cem-research/SKILL.md) delegates local and web questions as needed. For example, one researcher can trace how an order is saved while another checks the documented concurrency guarantees for the project's database provider. The supervisor reconciles the evidence before deciding how to proceed. Routine lookups stay local to the supervisor.
+For complex investigations, [research](skills/research/SKILL.md) delegates local and web questions as needed. For example, one researcher can trace how an order is saved while another checks the documented concurrency guarantees for the project's database provider. The supervisor reconciles the evidence before deciding how to proceed. Routine lookups stay local to the supervisor.
 
 ## Flows, skills and wizards
 
@@ -32,7 +32,7 @@ When adding guidance, give each rule one home. Keep standing rules such as makin
 
 You can also use skills directly. [Investigate](skills/investigate/SKILL.md) a question, [design boundaries](skills/architect/SKILL.md), [split the work](skills/decompose/SKILL.md) or [implement a piece](skills/implement-slice/SKILL.md). Use [testing](skills/testing/SKILL.md) to decide which regressions need automated coverage and [verify](skills/verify/SKILL.md) to exercise real behavior, such as a Postman scenario or a browser journey.
 
-For test-first development, [cem-tdd](skills/cem-tdd/SKILL.md) exercises one behavior at a time. If cancellation incorrectly succeeds after shipment, write a test expecting rejection and an unchanged order. Confirm it fails because the order was cancelled, fix the rule and rerun the same test.
+For test-first development, [tdd](skills/tdd/SKILL.md) exercises one behavior at a time. If cancellation incorrectly succeeds after shipment, write a test expecting rejection and an unchanged order. Confirm it fails because the order was cancelled, fix the rule and rerun the same test.
 
 ## Setup
 
@@ -47,7 +47,7 @@ node setup.cjs user
 
 This copies the [engineering defaults](instructions/base/AGENTS.md) to `~/.codex/AGENTS.md` (or `$CODEX_HOME/AGENTS.md`) and the skills, including flow documents, to [the user skills directory](https://developers.openai.com/codex/skills/) at `~/.agents/skills`. The defaults apply across projects. Each developer who uses the hub needs this step.
 
-The hub uses `cem-research` and `cem-tdd` so existing `research` and `tdd` skills can remain installed alongside them.
+If you already have standalone `research` or `tdd` skills, move those directories out of `~/.agents/skills` before installing the hub versions. Setup preserves conflicting files and reports their paths.
 
 Setup verifies and copies the [pinned vendor files](vendor/versions.json), including licenses and supporting documents, to `~/.agents/vendor`. The wizards can read them offline. Keeping them alongside `skills/` avoids registering additional skills.
 

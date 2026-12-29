@@ -1,5 +1,5 @@
 ---
-name: cem-research
+name: research
 description: Delegate focused questions about local code, project documents or external technical sources during a complex investigation. Return cited evidence to the supervisor.
 ---
 

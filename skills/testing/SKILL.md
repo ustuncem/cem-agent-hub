@@ -17,7 +17,7 @@ Choose the cheapest level that can expose the failure. A pure rule may need a un
 
 ## Choose how to verify the change
 
-- **Test-first.** Default to [cem-tdd](../cem-tdd/SKILL.md) for new or changed behavior and reproducible defects when a focused case can expose the failure reliably. This includes business rules, validation, authorization and state transitions. Reuse an existing failing test when it already proves the gap. A focused integration test can work just as well as a unit test.
+- **Test-first.** Default to [tdd](../tdd/SKILL.md) for new or changed behavior and reproducible defects when a focused case can expose the failure reliably. This includes business rules, validation, authorization and state transitions. Reuse an existing failing test when it already proves the gap. A focused integration test can work just as well as a unit test.
 - **Existing behavior.** For refactoring, run existing coverage or capture the current behavior before editing. A characterization test should pass before and after the change.
 - **Other checks.** If existing checks suffice or a meaningful failing test is impractical, explain why and choose the closest useful verification. Configuration may need a build, visual styling a browser check and provider-specific failures a real test database. Avoid adding brittle mocks or timing-dependent tests to force a failure.
 
