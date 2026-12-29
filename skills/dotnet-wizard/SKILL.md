@@ -1,6 +1,6 @@
 ---
 name: dotnet-wizard
-description: Check generated C# code, .NET tests and project settings for recurring compatibility, correctness and diagnostic issues in .NET projects.
+description: Check C# code, ASP.NET Core applications, EF Core data access, .NET tests and build settings for compatibility, correctness and diagnostic issues.
 ---
 
 # .NET code quality
@@ -9,14 +9,27 @@ Keep the change compatible with every project that consumes it. Use the same con
 
 ## Establish the project constraints
 
-Read the affected projects and imports, applicable `global.json`, `Directory.Build.*`, `Directory.Packages.props` and `.editorconfig`. Check the effective SDK, target frameworks, C# version, nullable settings and package versions for each affected target. Preserve shared build and NuGet configuration unless the task requires changing it.
+Run `dotnet --version` from the build's working directory. Read the affected projects and imports, applicable `global.json`, `Directory.Build.*`, `Directory.Packages.props` and `.editorconfig`. Check the selected SDK against CI and confirm the target frameworks, C# version, nullable settings and package versions for each affected target.
 
-## Check the C# changes
+With MSBuild 17.8 or later, inspect the [evaluated properties](https://learn.microsoft.com/visualstudio/msbuild/evaluate-items-and-properties) for each affected framework and configuration.
 
-- Prefer modern C# idioms when they simplify the code and work on every affected target. Avoid upgrading the language or framework for convenience. Preserve public contracts, including how callers handle missing values and errors.
-- Model legitimate absence with nullable types. Validate input at the boundary. Use the null-forgiving operator (`!`) only when you can explain what guarantees a value is present.
-- Await asynchronous I/O directly. Look for blocking calls such as `.Result` and `.Wait()` and forward the caller's `CancellationToken` to operations that should stop with it.
-- Check when a LINQ query executes. Repeated enumeration can repeat work or side effects. Materialize once when a stable snapshot is needed and avoid unnecessary allocations when a single pass suffices.
+```sh
+dotnet msbuild <project> -p:TargetFramework=<tfm> -p:Configuration=<configuration> -getProperty:LangVersion,Nullable
+```
+
+A newer SDK alone does not establish which language features and APIs are available. Preserve shared build and NuGet configuration unless the task requires changing it.
+
+## Follow the affected behavior
+
+During design, implementation, debugging and review, read each matching reference. Apply its checks within the project's supported versions and contracts. Skip unrelated references.
+
+| When the change affects | Read |
+| --- | --- |
+| C# code or tests, including library and worker code | [Modern C# coding standards](references/modern-csharp-coding-standards.md) |
+| ASP.NET Core hosting, request handling, endpoints or UI | [ASP.NET Core](references/aspnet-core.md) |
+| EF Core queries, writes or context lifetime, including behind a repository | [Optimizing EF Core queries](references/optimizing-ef-core-queries.md) |
+
+A C# endpoint that reads through EF Core uses all three. A C# library that processes an in-memory list needs only the C# reference.
 
 Investigate methods over 30 lines, files over 150 lines, nesting deeper than three levels, more than five parameters or cyclomatic complexity over ten. Treat these as review prompts. Identify a responsibility to extract, a simpler expression or a reason to keep the code together. Avoid mechanical splits.
 

@@ -62,7 +62,7 @@ For other conflicts, compare the source and destination before proceeding. If yo
 
 ## Project profiles and wizards
 
-The [.NET profile](instructions/dotnet/AGENTS.md) selects [`dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for code quality checks during design, implementation, debugging and review. The author and the independent reviewer use the same guidance on compatibility, C# idioms, analyzers, formatting and test execution.
+The [.NET profile](instructions/dotnet/AGENTS.md) selects [`dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for design, implementation, debugging and review. The wizard checks the project's SDK, targets, analyzers, formatting and test execution. It combines [C#](skills/dotnet-wizard/references/modern-csharp-coding-standards.md), [ASP.NET Core](skills/dotnet-wizard/references/aspnet-core.md) and [EF Core](skills/dotnet-wizard/references/optimizing-ef-core-queries.md) guidance as needed. User setup includes these references and their [licenses](skills/dotnet-wizard/references/licenses.md) for offline use.
 
 To add a technology, start with an existing skill if it covers the checks you need. Keep the entry point in `skills/<technology>-wizard/SKILL.md` and declare when to use it in the relevant `instructions/<type>/AGENTS.md`. A profile can name several wizards. Agents apply each relevant wizard alongside the shared review process. The validation skill, reviewer and hooks stay unchanged.
 

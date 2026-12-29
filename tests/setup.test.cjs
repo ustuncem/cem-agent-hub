@@ -41,10 +41,18 @@ test('user preview is read-only and installation includes flows, skills and wiza
   assert.equal(read(defaults), source('instructions/base/AGENTS.md'));
   for (const file of ['develop/SKILL.md', 'develop/flows/feature.md',
     'validate-implementation/SKILL.md', 'dotnet-wizard/SKILL.md',
+    'dotnet-wizard/references/licenses.md',
     'typescript-wizard/SKILL.md', 'typescript-wizard/references/pstack.md']) {
     assert.equal(read(path.join(skills, file)), source('skills/' + file));
   }
   assert.match(read(path.join(skills, 'typescript-wizard/SKILL.md')), /\]\(references\/pstack\.md\)/);
+  const dotnet = read(path.join(skills, 'dotnet-wizard/SKILL.md'));
+  for (const name of ['modern-csharp-coding-standards', 'aspnet-core', 'optimizing-ef-core-queries']) {
+    const reference = `references/${name}.md`;
+    assert.ok(dotnet.includes(`](${reference})`), reference);
+    const file = 'dotnet-wizard/' + reference;
+    assert.equal(read(path.join(skills, file)), source('skills/' + file));
+  }
   assert.match(install('user'), /Already up to date/);
 });
 
