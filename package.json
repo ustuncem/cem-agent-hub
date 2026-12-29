@@ -1,0 +1,28 @@
+{
+  "name": "cem-agent-hub",
+  "version": "0.1.0",
+  "description": "Install project-specific Codex instructions, skills and review hooks.",
+  "license": "MIT",
+  "repository": "github:ustuncem/cem-agent-hub",
+  "bin": {
+    "cem-agent-hub": "cli.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "cli.cjs",
+    "scripts/install.cjs",
+    "scripts/profiles.cjs",
+    "scripts/vendor.cjs",
+    "instructions/*/AGENTS.md",
+    "skills/**/*.md",
+    "vendor/",
+    "hooks/*.cjs",
+    ".codex/agents/reviewer.toml",
+    ".codex/hooks.json"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}
