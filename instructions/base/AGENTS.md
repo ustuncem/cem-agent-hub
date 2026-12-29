@@ -22,8 +22,11 @@ If the task also changes code, configuration, agent instructions, skills or hook
 
 ## Keep the design simple
 
+Design for the developer who inherits your work. A new graduate who knows the language and framework should be able to find, understand, change and verify a business capability without first learning the entire system.
+
 - Respect architectural boundaries. In domain-driven designs, the domain owns business decisions and invariants. Handlers coordinate, adapters translate and infrastructure persists. Enforce integrity at other boundaries without redefining policy.
 - Group code by business capability within each boundary. Avoid top-level `Entities` or `Helpers`. Reserve `Shared` for concepts that genuinely span features.
+- Use consistent names and structure so learning one feature helps with the next. Keep dependencies explicit and use other capabilities through their contracts. Avoid cycles and coupling that forces unrelated features to change together.
 - Give each rule one owner. Extract logic when callers must change together. Keep independently evolving rules separate.
 - Imagine adding one more case. What could someone forget? Use language idioms and framework conventions to eliminate avoidable wiring and manual coordination across files. Keep explicit choices that encode policy.
 - Solve today's requirements. Introduce extension points, configuration, dependencies and compatibility layers only when justified by a concrete need.
