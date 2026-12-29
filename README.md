@@ -40,8 +40,6 @@ The agent reproduces the bug, fixes it and checks both cases. Cancellation shoul
 
 Every step has a check. A [second agent](.codex/agents/reviewer.toml) even reviews the whole change. My agents are control freaks too.
 
-**Quality over quantity. Always.**
-
 Use it, extend it, criticize it. I’d love to hear what you’d do differently.
 
 [MIT License](LICENSE)
