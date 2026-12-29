@@ -81,7 +81,9 @@ Use [`$develop`](skills/develop/SKILL.md) as the entry point for work across pro
 | `$develop Reduce checkout latency for large baskets.` | [Performance](skills/develop/flows/performance.md) |
 | `$develop Why does checkout load the customer twice?` | [Investigation](skills/develop/flows/investigation.md), read-only |
 
-For a complex feature, agree on acceptance scenarios first. Before each piece starts, the supervisor decides how to check it. Use test-first development when a focused test can reliably expose missing behavior or reproduce a bug. The supervisor runs independent pieces in parallel when available, reviews each piece and commits verified work locally in dependency order. It then verifies the complete journey and requests an independent review. The [engineering defaults](instructions/base/AGENTS.md) specify when work needs explicit approval, including before generalizing existing code or migrating its callers.
+For a complex feature, agree on acceptance scenarios first. Before each piece starts, the supervisor decides how to check it. Use test-first development when a focused test can reliably expose missing behavior or reproduce a bug.
+
+The supervisor runs independent pieces in parallel when available. Before each commit, the supervisor or a read-only agent reviews the piece. The architecture check looks at where rules live and which components depend on each other, without rerunning tests. The supervisor commits verified work locally in dependency order, verifies the complete journey and requests an independent review. The [engineering defaults](instructions/base/AGENTS.md) specify when work needs explicit approval, including before generalizing existing code or migrating its callers.
 
 Start `$develop` at `xhigh` to let the supervisor make design and coverage decisions directly. It assigns [reasoning effort by responsibility](skills/develop/SKILL.md#reasoning-effort) so routine implementation can use a lower setting while complex work gets closer review.
 
@@ -159,7 +161,7 @@ The [weekly workflow](.github/workflows/vendor-updates.yml) checks the default b
 
 For ordinary documentation alone, Codex reviews the wording, links and examples. It skips builds, automated tests and independent review unless you ask for them. Changes to code, configuration, agent instructions, skills or hooks still require validation, including when they accompany a documentation edit.
 
-The [implementation review](skills/validate-implementation/SKILL.md) checks structure, code quality, existing tests and the value of changed tests. An [independent reviewer](.codex/agents/reviewer.toml) checks the final change and its evidence against each affected project's instructions. Its instructions require read-only work. It inherits the session's permissions.
+The [implementation review](skills/validate-implementation/SKILL.md) checks structure, code quality, existing tests and the value of changed tests. The structure assessment covers the architecture of the complete change, including problems that only appear when pieces come together. An [independent reviewer](.codex/agents/reviewer.toml) checks the final change and its evidence against each affected project's instructions. Its instructions require read-only work. It inherits the session's permissions.
 
 ### Enable in local Codex
 
