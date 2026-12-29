@@ -4,6 +4,7 @@ const { constants, copyFileSync, lstatSync, mkdirSync, readFileSync, readdirSync
 const { homedir } = require('node:os');
 const path = require('node:path');
 const { parseArgs } = require('node:util');
+const { vendor, sources, verifiedFiles } = require('./scripts/vendor.cjs');
 
 function instructions(plan, directory, profile, keep) {
   const target = path.join(directory, 'AGENTS.md');
@@ -30,6 +31,17 @@ function userFiles(plan, keep) {
     if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
     const file = path.join(entry.parentPath, entry.name);
     plan.set(path.join(home, '.agents', 'skills', path.relative(source, file)), file);
+  }
+
+  // Keep relative wizard links intact without registering upstream skills as entry points.
+  const target = path.join(home, '.agents', 'vendor');
+  plan.set(path.join(target, 'versions.json'), path.join(vendor, 'versions.json'));
+  for (const entry of sources(vendor)) {
+    const owner = entry.repo.split('/')[0];
+    const directory = path.join(vendor, owner);
+    for (const file of verifiedFiles(directory, entry)) {
+      plan.set(path.join(target, owner, file), path.join(directory, file));
+    }
   }
 }
 

@@ -31,29 +31,61 @@ function fixture(t) {
 const read = file => readFileSync(file, 'utf8');
 const source = file => read(path.resolve(__dirname, '..', file));
 
-test('user preview is read-only and installation includes flows, skills and wizard references', t => {
+test('user preview is read-only and installation includes flows and skills', t => {
   const { home, install } = fixture(t);
   const skills = path.join(home, '.agents/skills');
   const defaults = path.join(home, 'codex/AGENTS.md');
   assert.match(install('user', '--dry-run'), /feature\.md/);
-  assert.ok(!existsSync(skills) && !existsSync(defaults));
+  assert.ok(!existsSync(path.join(home, '.agents')) && !existsSync(defaults));
   install('user');
   assert.equal(read(defaults), source('instructions/base/AGENTS.md'));
   for (const file of ['develop/SKILL.md', 'develop/flows/feature.md',
     'validate-implementation/SKILL.md', 'dotnet-wizard/SKILL.md',
-    'dotnet-wizard/references/licenses.md',
-    'typescript-wizard/SKILL.md', 'typescript-wizard/references/pstack.md']) {
-    assert.equal(read(path.join(skills, file)), source('skills/' + file));
-  }
-  assert.match(read(path.join(skills, 'typescript-wizard/SKILL.md')), /\]\(references\/pstack\.md\)/);
-  const dotnet = read(path.join(skills, 'dotnet-wizard/SKILL.md'));
-  for (const name of ['modern-csharp-coding-standards', 'aspnet-core', 'optimizing-ef-core-queries']) {
-    const reference = `references/${name}.md`;
-    assert.ok(dotnet.includes(`](${reference})`), reference);
-    const file = 'dotnet-wizard/' + reference;
+    'typescript-wizard/SKILL.md']) {
     assert.equal(read(path.join(skills, file)), source('skills/' + file));
   }
   assert.match(install('user'), /Already up to date/);
+});
+
+test('installed wizards reach pinned sources, companion files and licenses offline', t => {
+  const { home, install } = fixture(t);
+  const agents = path.join(home, '.agents');
+  install('user');
+  const expected = {
+    'typescript-wizard': ['cursor/typescript-best-practices'],
+    'dotnet-wizard': ['aaronontheweb/csharp-coding-standards', 'openai/aspnet-core',
+      'dotnet/optimizing-ef-core-queries'],
+  };
+  for (const [wizard, references] of Object.entries(expected)) {
+    const directory = path.join(agents, 'skills', wizard);
+    const text = read(path.join(directory, 'SKILL.md'));
+    for (const ref of references) assert.ok(text.includes(`](../../vendor/${ref}/SKILL.md)`), ref);
+    for (const [, link] of text.matchAll(/\]\((\.\.\/\.\.\/vendor\/[^)]+)\)/g)) {
+      assert.ok(existsSync(path.resolve(directory, link)), link);
+    }
+  }
+  const { sources, vendor, verifiedFiles } = require('../scripts/vendor.cjs');
+  const installed = path.join(agents, 'vendor');
+  assert.deepEqual(sources(installed), sources(vendor));
+  for (const entry of sources(installed)) {
+    verifiedFiles(path.join(installed, entry.repo.split('/')[0]), entry);
+  }
+  assert.ok(!existsSync(path.join(agents, 'skills/vendor')));
+});
+
+test('a conflicting vendor license prevents a partial offline install', t => {
+  const { home, setup, install } = fixture(t);
+  const agents = path.join(home, '.agents');
+  const license = path.join(agents, 'vendor/dotnet/LICENSE');
+  mkdirSync(path.dirname(license), { recursive: true });
+  writeFileSync(license, 'local copy');
+  assert.match(setup('user').stderr, /Conflict.*LICENSE/);
+  assert.equal(read(license), 'local copy');
+  assert.ok(!existsSync(path.join(agents, 'skills')));
+  assert.ok(!existsSync(path.join(agents, 'vendor/versions.json')));
+  rmSync(license);
+  install('user');
+  assert.equal(read(license), source('vendor/dotnet/LICENSE'));
 });
 
 test('preserves existing instructions and supports an explicit manual merge', t => {

@@ -15,9 +15,12 @@ Match syntax and imports to the supported compiler, runtime, target, module reso
 
 ## Check the types
 
-Apply the relevant [pstack TypeScript patterns](references/pstack.md) for input validation, schema-derived types, narrowing, exhaustive handling of variants and collection access. Respect existing contracts and conventions.
+Read pstack's [type system guidance](../../vendor/cursor/principle-type-system-discipline/SKILL.md) and [TypeScript best practices](../../vendor/cursor/typescript-best-practices/SKILL.md). For external input, include [boundary validation](../../vendor/cursor/principle-boundary-discipline/SKILL.md). Consult the [examples](../../vendor/cursor/typescript-best-practices/references/patterns.md) as needed.
+
+Use these references for type design, schema-derived types, narrowing and exhaustive handling of variants. Project constraints, existing contracts and the hub's approval and verification rules take precedence. Avoid unrelated changes to APIs, dependencies or logging.
 
 - Try malformed input against changed guards. Check that assertions, `!` and `any` cannot hide missing data.
+- Verify what the suggested type actually guarantees. A nonempty tuple guarantees index zero. Other indexes may be absent. A `number` duration can still be negative.
 - Check `strictNullChecks`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. Trace missing array elements and dictionary keys even if the compiler accepts the lookup. Distinguish omitted fields, explicit `undefined` and empty values where callers rely on the difference.
 
 ## Verify the change

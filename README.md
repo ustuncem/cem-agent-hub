@@ -43,6 +43,8 @@ node setup.cjs user
 
 This copies the [engineering defaults](instructions/base/AGENTS.md) to `~/.codex/AGENTS.md` (or `$CODEX_HOME/AGENTS.md`) and the skills, including flow documents, to [the user skills directory](https://developers.openai.com/codex/skills/) at `~/.agents/skills`. The defaults apply across projects. Each developer who uses the hub needs this step.
 
+Setup verifies and copies the [pinned vendor files](vendor/versions.json), including licenses and supporting documents, to `~/.agents/vendor`. The wizards can read them offline. Keeping them alongside `skills/` avoids registering additional skills.
+
 ### Once per project
 
 Choose the profile at setup time. Pass an existing project directory inside a Git worktree. For a single .NET repository, use `node setup.cjs project dotnet ../my-api`. For a full-stack repository, select a profile for each project separately.
@@ -62,13 +64,21 @@ For other conflicts, compare the source and destination before proceeding. If yo
 
 ## Project profiles and wizards
 
-The [.NET profile](instructions/dotnet/AGENTS.md) selects [`dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for design, implementation, debugging and review. The wizard checks the project's SDK, targets, analyzers, formatting and test execution. It combines [C#](skills/dotnet-wizard/references/modern-csharp-coding-standards.md), [ASP.NET Core](skills/dotnet-wizard/references/aspnet-core.md) and [EF Core](skills/dotnet-wizard/references/optimizing-ef-core-queries.md) guidance as needed. User setup includes these references and their [licenses](skills/dotnet-wizard/references/licenses.md) for offline use.
+The [.NET profile](instructions/dotnet/AGENTS.md) selects [`dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for design, implementation, debugging and review. The wizard checks the project's SDK, targets, analyzers, formatting and test execution. It combines [C#](vendor/aaronontheweb/csharp-coding-standards/SKILL.md), [ASP.NET Core](vendor/openai/aspnet-core/SKILL.md) and [EF Core](vendor/dotnet/optimizing-ef-core-queries/SKILL.md) guidance as needed.
 
 To add a technology, start with an existing skill if it covers the checks you need. Keep the entry point in `skills/<technology>-wizard/SKILL.md` and declare when to use it in the relevant `instructions/<type>/AGENTS.md`. A profile can name several wizards. Agents apply each relevant wizard alongside the shared review process. The validation skill, reviewer and hooks stay unchanged.
 
 The [Go](instructions/go/AGENTS.md) and [TypeScript](instructions/typescript/AGENTS.md) profiles select their respective wizards. [React](instructions/react/AGENTS.md) also applies TypeScript checks to typed code. [React Native](instructions/react-native/AGENTS.md) adds native platform checks alongside the applicable React and TypeScript checks.
 
-The [TypeScript wizard](skills/typescript-wizard/SKILL.md) checks the project's compiler version, settings and verification commands. It uses [selected pstack patterns](skills/typescript-wizard/references/pstack.md) for type design and runtime validation. User setup copies the reference and its MIT notice with the wizard for offline use. To update it, compare the selected examples with the pinned source, review upstream changes against the wizard's checks and update the source links and license together.
+The [TypeScript wizard](skills/typescript-wizard/SKILL.md) checks the project's compiler version, settings and verification commands. It uses [pstack](vendor/cursor/typescript-best-practices/SKILL.md) for type design and runtime validation.
+
+### Maintaining vendor references
+
+Keep project-specific checks and overrides in the wizard. The [manifest](vendor/versions.json) records each GitHub repository, commit, skill root, selected directories or companion files, license and snapshot checksum. Files under `vendor/<owner>/` are unmodified upstream copies. The [OpenAI skills repository](https://github.com/openai/skills) is deprecated, so check ASP.NET Core release guidance against the project's target.
+
+- Run `node scripts/sync-vendor.cjs` to verify the pins against GitHub or rebuild missing owner directories. The sync refuses to replace locally edited snapshots.
+- Run `node scripts/sync-vendor.cjs --update` to propose changes from upstream default branches in your checkout. Only changes to selected files or licenses advance a pin. Inspect `git diff -- vendor` and new files, check the guidance against both wizards and run `node --test` before accepting updates.
+- To update an existing installation, compare the checkout with the installed files and back up local edits. Move changed wizard folders, affected `~/.agents/vendor/<owner>/` folders and the old `~/.agents/vendor/versions.json` aside if present. Rerun `node setup.cjs user` and reconcile any customizations. See [existing files and retries](#existing-files-and-retries) if you maintain merged defaults.
 
 ## Before a coding task finishes
 

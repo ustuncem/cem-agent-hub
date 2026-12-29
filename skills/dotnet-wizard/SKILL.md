@@ -21,15 +21,22 @@ A newer SDK alone does not establish which language features and APIs are availa
 
 ## Follow the affected behavior
 
-During design, implementation, debugging and review, read each matching reference. Apply its checks within the project's supported versions and contracts. Skip unrelated references.
+During design, implementation, debugging and review, read each matching reference and only the supporting sections needed. Project constraints, existing contracts and the hub's approval and verification rules take precedence over upstream defaults.
 
 | When the change affects | Read |
 | --- | --- |
-| C# code or tests, including library and worker code | [Modern C# coding standards](references/modern-csharp-coding-standards.md) |
-| ASP.NET Core hosting, request handling, endpoints or UI | [ASP.NET Core](references/aspnet-core.md) |
-| EF Core queries, writes or context lifetime, including behind a repository | [Optimizing EF Core queries](references/optimizing-ef-core-queries.md) |
+| C# code or tests, including library and worker code | [Modern C# coding standards](../../vendor/aaronontheweb/csharp-coding-standards/SKILL.md) |
+| ASP.NET Core hosting, request handling, endpoints or UI | [ASP.NET Core](../../vendor/openai/aspnet-core/SKILL.md) |
+| EF Core queries, writes or context lifetime, including behind a repository | [Optimizing EF Core queries](../../vendor/dotnet/optimizing-ef-core-queries/SKILL.md) |
 
 A C# endpoint that reads through EF Core uses all three. A C# library that processes an in-memory list needs only the C# reference.
+
+## Apply project constraints to upstream examples
+
+- Choose language features that work on every target. Preserve reference identity for tracked EF entities. Check value objects for invalid default values and ways to bypass validation. Keep the project's error conventions and dependencies.
+- Check what guarantees a value is present before accepting `!`. Trace cancellation to the underlying I/O and watch for blocking waits and repeated LINQ enumeration.
+- Keep the existing ASP.NET Core app model. Verify dated release assumptions against [Microsoft's documentation](https://learn.microsoft.com/aspnet/core/) for the target framework. Test the actual pipeline, including invalid input and denied access where relevant.
+- Check EF Core behavior against the project's provider and version. Preserve ordering, transaction boundaries and retry behavior. Require measurements before claiming a performance improvement.
 
 Investigate methods over 30 lines, files over 150 lines, nesting deeper than three levels, more than five parameters or cyclomatic complexity over ten. Treat these as review prompts. Identify a responsibility to extract, a simpler expression or a reason to keep the code together. Avoid mechanical splits.
 
