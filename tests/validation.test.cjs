@@ -93,12 +93,18 @@ test('moving code into a README still requires review after commit', t => {
 
 test('an executable with a documentation name still requires review', t => {
   const { git, edit, send, blocked } = project(t);
+  git('config', 'core.filemode', 'false');
   send('UserPromptSubmit');
   edit('#!/bin/sh', 'README.md');
   git('add', '--chmod=+x', 'README.md');
   blocked();
   git('commit', '-qm', 'add executable');
   blocked();
+
+  edit('echo user', 'README.md');
+  send('UserPromptSubmit', { turn_id: 'next' });
+  edit('echo agent', 'README.md');
+  blocked({ turn_id: 'next' });
 });
 
 test('pre-existing edits are not a task, but changing the same dirty file is', t => {

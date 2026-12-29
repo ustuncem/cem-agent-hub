@@ -29,12 +29,16 @@ function isDocumentation(name, modes = []) {
     !/\.(agent|instructions|prompt)\.md$/.test(file);
 }
 
-function documentationStatus(field) {
-  if (field.startsWith('? ')) return isDocumentation(field.slice(2));
-  if (!field.startsWith('1 ')) return false;
-  // Porcelain v2 includes HEAD, index and worktree modes before the two object IDs.
-  const parts = field.split(' ');
-  return isDocumentation(parts.slice(8).join(' '), parts.slice(3, 6));
+function documentationPath(field) {
+  if (field.startsWith('? ')) {
+    const name = field.slice(2);
+    if (isDocumentation(name)) return name;
+  } else if (field.startsWith('1 ')) {
+    // Porcelain v2 includes HEAD, index and worktree modes before the two object IDs.
+    const parts = field.split(' ');
+    const name = parts.slice(8).join(' ');
+    if (isDocumentation(name, parts.slice(3, 6))) return name;
+  }
 }
 
 function requiresReview(root, baseline, current) {
@@ -61,11 +65,14 @@ async function snapshot(root) {
     '--no-renames', '--untracked-files=all', '--ignore-submodules=none');
   const changes = createHash('sha256');
   const docs = createHash('sha256');
+  const docPaths = new Set();
   let head;
   for (const field of status.toString().split('\0')) {
     if (field.startsWith('# branch.oid ')) head = field.slice('# branch.oid '.length);
     if (!field || field.startsWith('# ')) continue;
-    const hash = documentationStatus(field) ? docs : changes;
+    const name = documentationPath(field);
+    if (name) docPaths.add(name);
+    const hash = name ? docs : changes;
     hash.update(field).update('\0');
   }
   if (!head) throw new Error('Missing Git revision');
@@ -75,7 +82,8 @@ async function snapshot(root) {
     const file = path.join(root, name);
     const stat = lstatSync(file, { throwIfNoEntry: false });
     if (!stat) continue;
-    const hash = stat.isFile() && !(stat.mode & 0o100) && isDocumentation(name) ? docs : changes;
+    // A filesystem can omit Git's executable bit. Both must allow the exception.
+    const hash = docPaths.has(name) && stat.isFile() && !(stat.mode & 0o100) ? docs : changes;
     hash.update(name).update('\0');
     if (stat.isSymbolicLink()) {
       hash.update(readlinkSync(file)).update('\0');
