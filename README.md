@@ -18,7 +18,7 @@ I’ve never sat down at my desk and thought, “Time to activate my debugging s
 
 I read the code, figure out what’s going on, sketch a solution, build it and test it. Then I test it again. If speed matters, I measure it before and after. Then I ship it.
 
-That’s how I worked before AI and how I plan to work until I retire.
+That’s how I worked before AI, and unless I find a better way, that’s how I’ll work until I retire.
 
 So I start almost every task with [`$develop`](skills/develop/SKILL.md). I tell it what I need. It picks the skills for the job.
 
