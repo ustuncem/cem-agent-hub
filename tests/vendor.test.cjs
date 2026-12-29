@@ -69,6 +69,10 @@ test('restore uses the pin, updates replace selected files and skip unrelated co
   commit({ 'unrelated.md': 'other change' });
   run(true);
   assert.equal(read('versions.json'), original);
+  rmSync(path.join(dir, 'org'), { recursive: true });
+  run(true);
+  assert.equal(read('org/sample/new.md'), 'new');
+  assert.equal(read('versions.json'), original);
   commit({ LICENSE: 'new license' });
   run(true);
   assert.equal(read('org/LICENSE'), 'new license');

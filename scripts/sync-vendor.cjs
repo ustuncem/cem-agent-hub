@@ -50,7 +50,6 @@ function prepare(entries, directory, stage, update, remote) {
     if (!update && source.sha256 && source.sha256 !== sha256) {
       throw new Error('Pinned files differ for ' + source.repo);
     }
-    // An unrelated commit elsewhere in the upstream repository is not an update.
     if (present && source.sha256 === sha256) continue;
     changes.push({ source, target, next, present, commit, sha256 });
   }
@@ -70,6 +69,7 @@ function sync(directory, update, remote = repo => 'https://github.com/' + repo +
 
     // Keep backups until the manifest is in place.
     const undo = [];
+    let manifestChanged = false;
     try {
       for (const { source, target, next, present, commit, sha256 } of changes) {
         if (present) {
@@ -80,9 +80,14 @@ function sync(directory, update, remote = repo => 'https://github.com/' + repo +
         }
         renameSync(next, target);
         undo.push(() => renameSync(target, next));
-        Object.assign(source, { commit, sha256 });
-        console.log(source.repo + ' @ ' + commit);
+        // Restoring missing files does not advance a pin for an unrelated upstream commit.
+        if (source.sha256 !== sha256) {
+          Object.assign(source, { commit, sha256 });
+          manifestChanged = true;
+        }
+        console.log(source.repo + ' @ ' + source.commit);
       }
+      if (!manifestChanged) return;
       const manifest = path.join(stage, 'versions.json');
       writeFileSync(manifest, JSON.stringify(entries, null, 2) + '\n');
       renameSync(manifest, path.join(directory, 'versions.json'));
