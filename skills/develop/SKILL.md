@@ -21,7 +21,7 @@ Read the linked document for the requested outcome. Resolve all links relative t
 
 Choose by desired result. “Why is this slow?” is an investigation. “Reduce latency” is performance work. Separate mixed requests when they require different evidence. Clarify a material ambiguity before committing to the wrong behavior.
 
-Read the engineering defaults and each affected project's instructions, including nested profiles, before making decisions. Apply each named wizard only to its relevant code. Report missing guidance. Preserve approval boundaries when delegating. Resolve questions and approvals through the primary agent.
+Read the engineering defaults and each affected project's instructions, including nested profiles, before making decisions. Apply each named wizard only to its relevant code. Report missing guidance. Use [investigate](../investigate/SKILL.md) for discovery across flows. Preserve approval boundaries when delegating. Resolve questions and approvals through the primary agent.
 
 ## Reasoning effort
 
@@ -36,7 +36,7 @@ Choose effort by responsibility across all flows, including read-only investigat
 | Implement code or tests | `medium` for routine work, `high` for complex work |
 | Review each piece, including its tests | `high` for routine work, `xhigh` for complex work |
 
-For delegated steps in the table, set `reasoning_effort` explicitly at spawn. Use a fresh context (`fork_turns="none"`) and supply the relevant evidence and instructions. A supervisor already running at or above the required level can handle a step directly. Otherwise delegate it at the required level. Report any effort the runtime cannot provide or confirm.
+For delegated steps in the table, set `reasoning_effort` explicitly at spawn. Use a fresh context (`fork_turns="none"`) and supply the relevant evidence and instructions. A supervisor already running at or above the required level can handle a step directly unless the skill requires delegation. Otherwise delegate it at the required level. Report any effort the runtime cannot provide or confirm.
 
 If risk increases or a worker encounters a decision outside its assignment, return that part to the supervisor for reassessment. Keep the independent final review separate. Use the `reviewer` profile's configured effort even for its default-agent fallback.
 

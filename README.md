@@ -18,6 +18,8 @@ For a complex feature, agree on acceptance scenarios first. The supervisor runs 
 
 Start `$develop` at `xhigh` to let the supervisor make design and coverage decisions directly. It assigns [reasoning effort by responsibility](skills/develop/SKILL.md#reasoning-effort) so routine implementation can use a lower setting while complex work gets closer review.
 
+For complex investigations, [cem-research](skills/cem-research/SKILL.md) delegates local and web questions as needed. For example, one researcher can trace how an order is saved while another checks the documented concurrency guarantees for the project's database provider. The supervisor reconciles the evidence before deciding how to proceed. Routine lookups stay local to the supervisor.
+
 ## Flows, skills and wizards
 
 When adding guidance, give each rule one home. Keep standing rules such as making atomic commits in `AGENTS.md` so every flow inherits them.

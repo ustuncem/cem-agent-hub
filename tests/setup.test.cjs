@@ -47,6 +47,17 @@ test('user preview is read-only and installation includes flows and skills', t =
   assert.match(install('user'), /Already up to date/);
 });
 
+test('hub skills coexist with standalone skills in the same user installation', t => {
+  const { home, install } = fixture(t);
+  const skills = path.join(home, '.agents/skills');
+  const standalone = path.join(skills, 'research');
+  mkdirSync(standalone, { recursive: true });
+  writeFileSync(path.join(standalone, 'SKILL.md'), 'personal research');
+  install('user');
+  assert.equal(read(path.join(standalone, 'SKILL.md')), 'personal research');
+  assert.match(read(path.join(skills, 'cem-research/SKILL.md')), /^name: cem-research$/m);
+});
+
 test('installed wizards reach pinned sources, companion files and licenses offline', t => {
   const { home, install } = fixture(t);
   const agents = path.join(home, '.agents');
