@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { execFileSync, spawnSync } = require('node:child_process');
-const { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync,
+const { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync,
   symlinkSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
@@ -18,11 +18,11 @@ function fixture(t) {
   const codex = path.join(home, 'custom codex');
   const env = { ...process.env, HOME: home, USERPROFILE: home, CODEX_HOME: codex };
   mkdirSync(home);
-  function project(name) {
+  function project(name, cli = hub) {
     const root = path.join(directory, name);
     execFileSync('git', ['init', '--quiet', root], { env });
     function run(...args) {
-      const result = spawnSync(process.execPath, [path.join(hub, 'cli.cjs'), ...args],
+      const result = spawnSync(process.execPath, [path.join(cli, 'cli.cjs'), ...args],
         { cwd: root, env, encoding: 'utf8' });
       if (result.error) throw result.error;
       return result;
@@ -34,7 +34,7 @@ function fixture(t) {
     }
     return { root, run, install };
   }
-  return { ...project('my repo'), home, codex, project };
+  return { ...project('my repo'), directory, home, codex, project };
 }
 
 function checkAssets(root, wizards, owners) {
@@ -96,7 +96,7 @@ test('global setup shares the union of selected profiles while each project keep
     assert.ok(!existsSync(path.join(repo, '.agents')));
     assert.equal(read(path.join(repo, 'AGENTS.md')), read(path.join(hub, 'instructions', name, 'AGENTS.md')));
     assert.ok(existsSync(path.join(repo, 'hooks/validation.cjs')));
-    assert.match(read(path.join(repo, '.codex/agents/reviewer.toml')), /~\/.agents\/skills\//);
+    assert.match(read(path.join(repo, '.codex/agents/reviewer.toml')), /~\/\.agents\/skills\//);
   }
 });
 
@@ -127,4 +127,86 @@ test('init rejects redirects before writing project files', t => {
   assert.match(run('init', 'go').stderr, /directory.*\.agents/);
   assert.ok(!existsSync(path.join(root, 'AGENTS.md')));
   assert.deepEqual(readdirSync(home), []);
+});
+
+function previousRelease(directory) {
+  const copy = path.join(directory, 'previous');
+  for (const name of ['cli.cjs', 'scripts', 'hooks', 'instructions', 'skills', 'vendor',
+    '.codex/agents/reviewer.toml', '.codex/hooks.json']) {
+    cpSync(path.join(hub, name), path.join(copy, name), { recursive: true });
+  }
+  writeFileSync(path.join(copy, 'package.json'), JSON.stringify({ version: '0.0.1' }));
+  writeFileSync(path.join(copy, 'skills/develop/SKILL.md'), 'previous skill');
+  writeFileSync(path.join(copy, 'skills/develop/retired.md'), 'retired');
+  writeFileSync(path.join(copy, 'hooks/validation.cjs'), 'previous hook');
+  return copy;
+}
+
+test('update previews and applies a new release, restores missing files and respects local edits', t => {
+  const { root, directory, install, run, project } = fixture(t);
+  project('my repo', previousRelease(directory)).install('init', 'react');
+  const skill = path.join(root, '.agents/skills/develop/SKILL.md');
+  const retired = path.join(root, '.agents/skills/develop/retired.md');
+  const custom = path.join(root, '.agents/skills/develop/personal.md');
+  const hook = path.join(root, 'hooks/validation.cjs');
+  const license = path.join(root, '.agents/vendor/cursor/LICENSE');
+  const manifest = path.join(root, state);
+  const before = read(manifest);
+  writeFileSync(custom, 'mine');
+  rmSync(license);
+  assert.match(install('update', '--dry-run'), /Would update .*validation.cjs/);
+  assert.equal(read(skill), 'previous skill');
+  assert.ok(!existsSync(license) && existsSync(retired));
+  writeFileSync(hook, 'edited');
+  assert.match(run('update').stderr, /Conflict.*validation.cjs/);
+  assert.equal(read(hook), 'edited');
+  assert.equal(read(skill), 'previous skill');
+  assert.equal(read(manifest), before);
+  assert.ok(!existsSync(license) && existsSync(retired));
+  rmSync(hook);
+  writeFileSync(retired, 'keep this edit');
+  assert.match(run('update').stderr, /Conflict.*retired.md/);
+  assert.equal(read(retired), 'keep this edit');
+  writeFileSync(retired, 'retired');
+  install('update');
+  assert.equal(read(hook), read(path.join(hub, 'hooks/validation.cjs')));
+  assert.equal(read(skill), read(path.join(hub, 'skills/develop/SKILL.md')));
+  assert.ok(!existsSync(retired));
+  assert.equal(read(custom), 'mine');
+  checkAssets(root, ['react', 'typescript'], ['cursor']);
+  assert.match(install('update'), /Already up to date/);
+});
+
+test('update requires initialization and explicit permission to update shared files', t => {
+  const { root, directory, home, run, install, project } = fixture(t);
+  assert.match(run('update').stderr, /init/);
+  const previous = previousRelease(directory);
+  project('other repo', previous).install('init', 'typescript', '--global');
+  project('my repo', previous).install('init', 'go', '--global');
+  const skill = path.join(home, '.agents/skills/develop/SKILL.md');
+  assert.match(run('update').stderr, /--global/);
+  assert.equal(read(skill), 'previous skill');
+  install('update', '--global');
+  checkAssets(home, ['go', 'typescript'], ['cursor']);
+  assert.equal(read(skill), read(path.join(hub, 'skills/develop/SKILL.md')));
+  assert.equal(read(path.join(root, 'hooks/validation.cjs')), read(path.join(hub, 'hooks/validation.cjs')));
+  assert.ok(!existsSync(path.join(root, '.agents')));
+});
+
+test('an invalid project manifest cannot choose arbitrary files to delete or write', t => {
+  const { root, install, run } = fixture(t);
+  install('init', 'go');
+  assert.equal(run('update', 'dotnet').status, 1);
+  assert.equal(run('init', 'dotnet').status, 1);
+  assert.equal(run('update', '--global').status, 1);
+  const manifest = path.join(root, state);
+  const saved = JSON.parse(read(manifest));
+  const other = path.join(root, 'personal.md');
+  writeFileSync(other, read(path.join(root, 'AGENTS.md')));
+  saved.files['.agents/skills/../../personal.md'] = saved.files['AGENTS.md'];
+  writeFileSync(manifest, JSON.stringify(saved));
+  assert.equal(run('update').status, 1);
+  assert.equal(read(other), read(path.join(root, 'AGENTS.md')));
+  writeFileSync(manifest, '{');
+  assert.equal(run('update').status, 1);
 });

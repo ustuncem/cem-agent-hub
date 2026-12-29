@@ -7,6 +7,7 @@ const { profiles } = require('./scripts/profiles.cjs');
 const { install } = require('./scripts/install.cjs');
 
 const usage = `Usage: cem-agent-hub init <profile> [--global] [--dry-run]
+       cem-agent-hub update [--global] [--dry-run]
 
 Profiles: ${profiles.join(', ')}
 Run at the Git root. By default all files stay in this project.
@@ -26,14 +27,16 @@ function main() {
   if (values.help) return console.log(usage);
   if (values.version) return console.log(require('./package.json').version);
   const [command, profile] = positionals;
-  if (command !== 'init' || positionals.length !== 2 || !profiles.includes(profile)) {
+  const init = command === 'init' && positionals.length === 2 && profiles.includes(profile);
+  const update = command === 'update' && positionals.length === 1;
+  if (!init && !update) {
     throw new Error(usage);
   }
   const root = realpathSync(process.cwd());
   if (path.relative(root, realpathSync(worktree(root).root))) {
     throw new Error('Run cem-agent-hub at the Git worktree root.');
   }
-  install(root, profile, values.global, values['dry-run']);
+  install(root, { profile, global: values.global, dryRun: values['dry-run'] });
 }
 
 try {
