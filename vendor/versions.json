@@ -1,0 +1,49 @@
+[
+  {
+    "repo": "cursor/plugins",
+    "commit": "515153c48278e228906827ef27ff4b20584603b8",
+    "root": "pstack/skills",
+    "include": [
+      "typescript-best-practices",
+      "principle-type-system-discipline",
+      "principle-boundary-discipline"
+    ],
+    "license": "pstack/LICENSE",
+    "sha256": "8e8ac915bc8d5c3e86599042f8e689be8dd37e0fa46c278c419581b20560dd9d"
+  },
+  {
+    "repo": "aaronontheweb/dotnet-skills",
+    "commit": "73ec630730908b1a1af00bf9475a05fd344649e3",
+    "root": "skills",
+    "include": [
+      "csharp-coding-standards",
+      "csharp-unions-closed-hierarchies",
+      "csharp-api-design/SKILL.md",
+      "serialization/SKILL.md",
+      "akka-best-practices/message-protocol-design.md",
+      "akka-testing-patterns/examples.md"
+    ],
+    "license": "LICENSE",
+    "sha256": "8ad01f44e6d68c68cbea524864b18f860daeccf3dd0fc52e86339d40be942324"
+  },
+  {
+    "repo": "openai/skills",
+    "commit": "49f948faa9258a0c61caceaf225e179651397431",
+    "root": "skills/.curated",
+    "include": [
+      "aspnet-core"
+    ],
+    "license": "skills/.curated/aspnet-core/LICENSE.txt",
+    "sha256": "0c8e1455c823f2e8b44f1bb972c4e4d548b2986adc04bd385495a850e7d07ccd"
+  },
+  {
+    "repo": "dotnet/skills",
+    "commit": "33c0c744b09ba5c8c0f73b0ec12cbedbc8806412",
+    "root": "plugins/dotnet-data/skills",
+    "include": [
+      "optimizing-ef-core-queries"
+    ],
+    "license": "LICENSE",
+    "sha256": "d8c0ac3fef4c231fc1caa0933e375345f93e5accf4b4adec7992574f1efc59f9"
+  }
+]
