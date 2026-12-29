@@ -15,9 +15,20 @@ Name exactly what the user asked to assess. If the boundary is unclear, ask befo
 
 Choose a routine change in business terms, such as changing when a shipment can be cancelled. Assume a new graduate knows the language and framework and has no project history. For a broad scope, sample representative changes across its major capabilities and interactions.
 
-1. **Predict the route.** Starting with the project structure, names and documentation, predict where to start, who owns the rule, what would change and how to verify it. If you already know the answer, a fresh read-only agent can try the task with just the scope, requirement and applicable instructions. Identify a simulated walkthrough as such.
-2. **Check the prediction.** Use [investigate](../investigate/SKILL.md) to trace the actual route through callers, rules, side effects and tests, including failure paths. Separate confirmed requirements from behavior whose intent is unknown. Could the graduate explain the behavior and verify the change without learning unrelated features? Would the same conventions guide the next similar change?
-3. **Explain the detours.** Use [architect](../architect/SKILL.md) to separate necessary business interactions from avoidable coupling. Look for cycles, hidden dependencies, scattered decisions, competing owners and needless indirection even inside vertical slices. Cite paths where the prediction held or failed and explain the impact. Observed file or token counts can illustrate the effort but never determine the score.
+The primary agent launches two read-only investigators in parallel. For both, set `model="gpt-6.2-sol"`, `reasoning_effort="medium"` and `fork_turns="none"`. Give each its assignment, the same scope, business scenario and applicable instructions. Withhold solution hints and the other investigator's findings.
+
+- **Architecture investigator.** Predict the route from the project structure, names, documentation and declared boundaries before reading implementation details. Where would a newcomer start? Who appears to own the rule? Which callers and tests would change? Record the prediction and whether the conventions would guide the next similar change.
+- **Implementation investigator.** Independently [reconstruct the behavior](../investigate/SKILL.md#reconstruct-the-behavior) from actual callers, rules, dependencies, side effects and tests, including failure paths. Identify which code must change together, duplication and hidden dependencies. Separate confirmed requirements from behavior whose intent is unknown.
+
+Each returns a concise account of strengths, problems and uncertainties with paths and symbols. Omit source dumps. Investigators never delegate, score, recommend a strategy or question the user.
+
+## Evaluate the findings
+
+Wait for both reports. Use `gpt-6.3-astra` at `high` for evaluation. If the primary agent is running with those settings, evaluate directly. Otherwise delegate evaluation alone with `model="gpt-6.3-astra"`, `reasoning_effort="high"` and `fork_turns="none"`. Send the scope, scenario, applicable instructions, both reports and this rubric. A delegated evaluator returns its decision to the primary agent, which handles the user discussion and handoff.
+
+The evaluator alone scores and recommends. Compare the prediction with the actual route. Use [architect](../architect/SKILL.md) to distinguish necessary business interactions from avoidable coupling. Check the relevant source for consequential disagreements or gaps. Cite paths where the prediction held or failed and explain the impact. Could a newcomer verify the change without learning unrelated features? Look for cycles, scattered decisions, competing owners and needless indirection even inside vertical slices. Observed file or token counts can illustrate the effort but never determine the score.
+
+If a requested model, effort or delegation is unavailable or unconfirmed, disclose the limitation. Complete missing work directly where possible, keeping prediction and tracing separate. Label a simulated walkthrough and disclose any loss of independence.
 
 Compare the smallest local improvement with any proposed redesign. Similar code alone does not justify sharing a rule. Investigate deeper only where it could change the assessment. Disclose gaps in coverage.
 
