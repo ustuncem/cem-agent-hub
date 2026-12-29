@@ -4,6 +4,7 @@ const { constants, copyFileSync, lstatSync, mkdirSync, readFileSync, readdirSync
 const { homedir } = require('node:os');
 const path = require('node:path');
 const { parseArgs } = require('node:util');
+const { isSkillMetadata } = require('./scripts/profiles.cjs');
 const { vendor, sources, verifiedFiles } = require('./scripts/vendor.cjs');
 
 function instructions(plan, directory, profile, keep) {
@@ -28,9 +29,11 @@ function userFiles(plan, keep) {
   instructions(plan, process.env.CODEX_HOME || path.join(home, '.codex'), 'base', keep);
   const source = path.join(__dirname, 'skills');
   for (const entry of readdirSync(source, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+    if (!entry.isFile()) continue;
     const file = path.join(entry.parentPath, entry.name);
-    plan.set(path.join(home, '.agents', 'skills', path.relative(source, file)), file);
+    const relative = path.relative(source, file);
+    if (!entry.name.endsWith('.md') && !isSkillMetadata(relative.split(path.sep))) continue;
+    plan.set(path.join(home, '.agents', 'skills', relative), file);
   }
 
   // Keep relative wizard links intact without registering upstream skills as entry points.

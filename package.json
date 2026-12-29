@@ -20,6 +20,7 @@
     "scripts/vendor.cjs",
     "instructions/*/AGENTS.md",
     "skills/**/*.md",
+    "skills/*/agents/openai.yaml",
     "vendor/",
     "hooks/*.cjs",
     ".codex/agents/reviewer.toml",

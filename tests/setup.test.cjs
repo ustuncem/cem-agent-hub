@@ -40,6 +40,7 @@ test('user preview is read-only and installation includes flows and skills', t =
   install('user');
   assert.equal(read(defaults), source('instructions/base/AGENTS.md'));
   for (const file of ['develop/SKILL.md', 'develop/flows/feature.md',
+    'grill-me/SKILL.md', 'grill-me/agents/openai.yaml', 'grill-me/LICENSE.md',
     'validate-implementation/SKILL.md', 'dotnet-wizard/SKILL.md',
     'typescript-wizard/SKILL.md']) {
     assert.equal(read(path.join(skills, file)), source('skills/' + file));

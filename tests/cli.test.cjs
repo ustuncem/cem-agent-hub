@@ -40,8 +40,11 @@ function fixture(t) {
 function checkAssets(root, wizards, owners) {
   const skills = path.join(root, '.agents/skills');
   const vendor = path.join(root, '.agents/vendor');
-  assert.equal(read(path.join(skills, 'develop/flows/feature.md')),
-    read(path.join(hub, 'skills/develop/flows/feature.md')));
+  for (const file of ['develop/flows/feature.md', 'grill-me/SKILL.md',
+    'grill-me/agents/openai.yaml', 'grill-me/LICENSE.md']) {
+    assert.equal(read(path.join(skills, file)), read(path.join(hub, 'skills', file)));
+  }
+  assert.ok(!existsSync(path.join(skills, 'grilling')));
   assert.ok(existsSync(path.join(skills, 'validate-implementation/SKILL.md')));
   assert.deepEqual(readdirSync(skills).filter(name => name.endsWith('-wizard')).sort(),
     wizards.map(name => name + '-wizard').sort());
@@ -138,6 +141,8 @@ function previousRelease(directory) {
   writeFileSync(path.join(copy, 'package.json'), JSON.stringify({ version: '0.0.1' }));
   writeFileSync(path.join(copy, 'skills/develop/SKILL.md'), 'previous skill');
   writeFileSync(path.join(copy, 'skills/develop/retired.md'), 'retired');
+  mkdirSync(path.join(copy, 'skills/retired/agents'), { recursive: true });
+  writeFileSync(path.join(copy, 'skills/retired/agents/openai.yaml'), 'interface: {}');
   writeFileSync(path.join(copy, 'hooks/validation.cjs'), 'previous hook');
   return copy;
 }
@@ -147,6 +152,7 @@ test('update previews and applies a new release, restores missing files and resp
   project('my repo', previousRelease(directory)).install('init', 'react');
   const skill = path.join(root, '.agents/skills/develop/SKILL.md');
   const retired = path.join(root, '.agents/skills/develop/retired.md');
+  const metadata = path.join(root, '.agents/skills/retired/agents/openai.yaml');
   const custom = path.join(root, '.agents/skills/develop/personal.md');
   const hook = path.join(root, 'hooks/validation.cjs');
   const license = path.join(root, '.agents/vendor/cursor/LICENSE');
@@ -156,7 +162,7 @@ test('update previews and applies a new release, restores missing files and resp
   rmSync(license);
   assert.match(install('update', '--dry-run'), /Would update .*validation.cjs/);
   assert.equal(read(skill), 'previous skill');
-  assert.ok(!existsSync(license) && existsSync(retired));
+  assert.ok(!existsSync(license) && existsSync(retired) && existsSync(metadata));
   writeFileSync(hook, 'edited');
   assert.match(run('update').stderr, /Conflict.*validation.cjs/);
   assert.equal(read(hook), 'edited');
@@ -171,7 +177,7 @@ test('update previews and applies a new release, restores missing files and resp
   install('update');
   assert.equal(read(hook), read(path.join(hub, 'hooks/validation.cjs')));
   assert.equal(read(skill), read(path.join(hub, 'skills/develop/SKILL.md')));
-  assert.ok(!existsSync(retired));
+  assert.ok(!existsSync(retired) && !existsSync(metadata));
   assert.equal(read(custom), 'mine');
   checkAssets(root, ['react', 'typescript'], ['cursor']);
   assert.match(install('update'), /Already up to date/);
@@ -201,6 +207,15 @@ test('an invalid project manifest cannot choose arbitrary files to delete or wri
   assert.equal(run('update', '--global').status, 1);
   const manifest = path.join(root, state);
   const saved = JSON.parse(read(manifest));
+  const custom = '.agents/skills/grill-me/agents/personal.yaml';
+  const metadata = '.agents/skills/grill-me/agents/openai.yaml';
+  const contents = read(path.join(root, metadata));
+  writeFileSync(path.join(root, custom), contents);
+  saved.files[custom] = saved.files[metadata];
+  writeFileSync(manifest, JSON.stringify(saved));
+  assert.match(run('update').stderr, /Unexpected managed path.*personal\.yaml/);
+  assert.equal(read(path.join(root, custom)), contents);
+  delete saved.files[custom];
   const other = path.join(root, 'personal.md');
   writeFileSync(other, read(path.join(root, 'AGENTS.md')));
   saved.files['.agents/skills/../../personal.md'] = saved.files['AGENTS.md'];

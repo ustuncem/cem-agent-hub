@@ -52,6 +52,8 @@ Both commands check for conflicts before writing. Repeating `init` with the same
 
 ## Start with a goal
 
+To challenge a plan before building it, try `$grill-me Stress-test my account invitation design.` The [interview](skills/grill-me/SKILL.md) groups independent questions into rounds, recommends an answer for each and waits for your decisions. It ends with a summary for you to confirm. Every profile includes this standalone adaptation of Matt Pocock's [MIT-licensed interview](skills/grill-me/LICENSE.md). Invoke it explicitly when you want a session.
+
 Use [`$develop`](skills/develop/SKILL.md) as the entry point for work across projects. In a checkout without installed skills, ask the agent to read `skills/develop/SKILL.md` directly.
 
 | Request | Flow |
@@ -95,7 +97,7 @@ node setup.cjs user
 
 This copies the [engineering defaults](instructions/base/AGENTS.md) to `~/.codex/AGENTS.md` (or `$CODEX_HOME/AGENTS.md`) and the skills, including flow documents, to [the user skills directory](https://developers.openai.com/codex/skills/) at `~/.agents/skills`. The defaults apply across projects. Each developer who uses the hub needs this step.
 
-If you already have standalone `research` or `tdd` skills, move those directories out of `~/.agents/skills` before installing the hub versions. Setup preserves conflicting files and reports their paths.
+If you already have standalone `grill-me`, `research` or `tdd` skills, move those directories out of `~/.agents/skills` before installing the hub versions. Setup preserves conflicting files and reports their paths.
 
 Setup verifies and copies the [pinned vendor files](vendor/versions.json), including licenses and supporting documents, to `~/.agents/vendor`. The wizards can read them offline. Keeping them alongside `skills/` avoids registering additional skills.
 

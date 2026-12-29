@@ -9,6 +9,10 @@ const profiles = readdirSync(path.join(hub, 'instructions'), { withFileTypes: tr
 const instructions = name => read('instructions/' + name + '/AGENTS.md').toString();
 const defaults = instructions('base');
 
+function isSkillMetadata(parts) {
+  return parts.length === 3 && parts[1] === 'agents' && parts[2] === 'openai.yaml';
+}
+
 function projectFiles(profile, global) {
   const files = new Map();
   files.set('AGENTS.md', (global ? '' : defaults.trimEnd() + '\n\n') + instructions(profile));
@@ -37,9 +41,10 @@ function skillFiles(selected) {
   const files = new Map();
   const skills = path.join(hub, 'skills');
   for (const entry of readdirSync(skills, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+    if (!entry.isFile()) continue;
     const file = path.join(entry.parentPath, entry.name);
     const parts = path.relative(skills, file).split(path.sep);
+    if (!entry.name.endsWith('.md') && !isSkillMetadata(parts)) continue;
     if (parts[0].endsWith('-wizard') && !wizards.has(parts[0])) continue;
     files.set('.agents/skills/' + parts.join('/'), readFileSync(file));
   }
@@ -58,4 +63,4 @@ function skillFiles(selected) {
   return files;
 }
 
-module.exports = { profiles, defaults, projectFiles, skillFiles };
+module.exports = { profiles, defaults, projectFiles, skillFiles, isSkillMetadata };

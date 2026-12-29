@@ -4,7 +4,7 @@ const { constants, copyFileSync, lstatSync, mkdirSync, readFileSync, renameSync,
 const { homedir } = require('node:os');
 const path = require('node:path');
 const { version } = require('../package.json');
-const { profiles, defaults, projectFiles, skillFiles } = require('./profiles.cjs');
+const { profiles, defaults, projectFiles, skillFiles, isSkillMetadata } = require('./profiles.cjs');
 
 function current(file) {
   for (let dir = path.dirname(file); dir !== path.dirname(dir); dir = path.dirname(dir)) {
@@ -43,7 +43,7 @@ function assetPath(name) {
   const [agents, kind, ...parts] = name.split('/');
   if (agents !== '.agents' || parts.length < 2 ||
       !parts.every(part => /^[\w-][\w.-]*$/.test(part) && !part.endsWith('.'))) return false;
-  if (kind === 'skills') return name.endsWith('.md');
+  if (kind === 'skills') return name.endsWith('.md') || isSkillMetadata(parts);
   return kind === 'vendor' && /^(LICENSE(\.txt)?|.+\.(md|png|yaml))$/.test(parts.at(-1));
 }
 
