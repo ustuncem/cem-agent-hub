@@ -17,4 +17,6 @@ Choose the cheapest level that can expose the failure. A pure rule may need a un
 
 ## When a test is warranted
 
+For test-first work, follow [cem-tdd](../cem-tdd/SKILL.md) one behavior at a time.
+
 Use the project's harness and exercise the public behavior. Control only the dependencies necessary for a repeatable result. Keep independent business failures distinguishable. For a regression, show the original failing path and the passing fix when feasible. Report the evidence and any limits on reproducing the original failure.
