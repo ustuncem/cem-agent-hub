@@ -12,20 +12,26 @@ const approval = {
   existingTests: 'Three selected tests passed', changedTests: 'Existing coverage suffices',
 };
 
-function project(t) {
+function project(t, { initialCommit = true } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'cem review '));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const cwd = path.join(root, 'nested');
   mkdirSync(cwd);
   const git = (...args) => execFileSync('git', ['-c', 'user.name=Test',
     '-c', 'user.email=test@example.invalid', ...args], { cwd: root });
-  const edit = (text, file = 'code.js') => writeFileSync(path.join(root, file), text);
+  function edit(text, file = 'code.js') {
+    const target = path.join(root, file);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, text);
+  }
   git('init', '--quiet');
   git('config', 'core.autocrlf', 'false');
   cpSync(path.join(__dirname, '../hooks'), path.join(root, 'hooks'), { recursive: true });
   edit('original');
-  git('add', 'code.js', 'hooks');
-  git('commit', '-qm', 'baseline');
+  if (initialCommit) {
+    git('add', 'code.js', 'hooks');
+    git('commit', '-qm', 'baseline');
+  }
 
   function send(hook_event_name, fields = {}) {
     const input = { cwd, session_id: 'parent', turn_id: 'task', hook_event_name, ...fields };
@@ -39,6 +45,61 @@ function project(t) {
   const blocked = (fields) => assert.equal(send('Stop', fields).decision, 'block');
   return { git, edit, send, finish, blocked };
 }
+
+test('ordinary docs need no review before or after commit alongside existing code edits', t => {
+  const { git, edit, send, blocked } = project(t);
+  edit('user edit');
+  send('UserPromptSubmit');
+  edit('Intro', 'README.md');
+  assert.deepEqual(send('Stop'), {});
+  edit('Setup', 'GUIDE.md');
+  edit('Example', 'nested/docs/First steps.md');
+  git('add', 'README.md', 'GUIDE.md', 'nested/docs');
+  assert.deepEqual(send('Stop'), {});
+  git('commit', '-qm', 'write docs');
+  edit('Revised intro', 'README.md');
+  assert.deepEqual(send('Stop'), {});
+  edit('agent fix');
+  blocked();
+});
+
+test('the first commit can contain only documentation', t => {
+  const { git, edit, send } = project(t, { initialCommit: false });
+  send('UserPromptSubmit');
+  edit('Intro', 'README.md');
+  git('add', 'README.md');
+  git('commit', '-qm', 'start docs');
+  assert.deepEqual(send('Stop'), {});
+});
+
+test('agent instructions, skills, hooks and code in docs still require review', t => {
+  const { git, edit, send, blocked } = project(t);
+  for (const file of ['AGENTS.md', 'docs/AGENTS.override.md', 'docs/SKILL.md',
+    'skills/develop/flows/feature.md', 'hooks/README.md', 'docs/example.js']) {
+    send('UserPromptSubmit', { turn_id: file });
+    edit('change', file);
+    git('add', file);
+    blocked({ turn_id: file });
+  }
+});
+
+test('moving code into a README still requires review after commit', t => {
+  const { git, send, blocked } = project(t);
+  send('UserPromptSubmit');
+  git('mv', 'code.js', 'README.md');
+  git('commit', '-qm', 'move code');
+  blocked();
+});
+
+test('an executable with a documentation name still requires review', t => {
+  const { git, edit, send, blocked } = project(t);
+  send('UserPromptSubmit');
+  edit('#!/bin/sh', 'README.md');
+  git('add', '--chmod=+x', 'README.md');
+  blocked();
+  git('commit', '-qm', 'add executable');
+  blocked();
+});
 
 test('pre-existing edits are not a task, but changing the same dirty file is', t => {
   const { edit, send, blocked } = project(t);
@@ -63,6 +124,21 @@ test('a clean tree after a commit still needs a review and later commits invalid
   edit('second');
   git('commit', '-qam', 'second');
   blocked({ stop_hook_active: true });
+});
+
+test('a mixed change needs approval for the exact code and docs reviewed', t => {
+  const { git, edit, send, finish, blocked } = project(t);
+  send('UserPromptSubmit');
+  edit('feature');
+  edit('first', 'README.md');
+  git('add', 'code.js', 'README.md');
+  git('commit', '-qm', 'mixed');
+  blocked();
+  send('SubagentStart', reviewer);
+  finish(approval);
+  assert.deepEqual(send('Stop'), {});
+  edit('second', 'README.md');
+  blocked();
 });
 
 test('changing upstream tracking leaves the reviewed code unchanged', t => {

@@ -1,7 +1,8 @@
 const { createHash, randomUUID } = require('node:crypto');
 const { mkdirSync, readFileSync, renameSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
-const { worktree, snapshot } = require('./worktree.cjs');
+const { isDeepStrictEqual } = require('node:util');
+const { worktree, snapshot, requiresReview } = require('./worktree.cjs');
 
 const stages = ['structure', 'code', 'existingTests', 'changedTests'];
 
@@ -50,12 +51,12 @@ function load(file) {
   }
 }
 
-function stop(event, state, current) {
+function stop(event, state, root, current) {
   if (!state || state.turn !== event.turn_id) {
     return requestReview(event, 'Missing task baseline. Check UserPromptSubmit hook trust.');
   }
-  if (current === state.baseline) return {};
-  if (state.review?.approved && state.review.snapshot === current) return {};
+  if (state.review?.approved && isDeepStrictEqual(state.review.snapshot, current)) return {};
+  if (!requiresReview(root, state.baseline, current)) return {};
   return requestReview(event, 'The current changes lack a passing independent review.');
 }
 
@@ -77,7 +78,7 @@ async function reviewEvent(event, file, state, root) {
   if (kind === 'SubagentStop' && review?.agent === agent &&
       review.role === role && review.turn === turn) {
     review.approved = passed(event.last_assistant_message, review.reviewId) &&
-      review.snapshot === await snapshot(root);
+      isDeepStrictEqual(review.snapshot, await snapshot(root));
     save(file, state);
   }
   return {};
@@ -94,7 +95,7 @@ async function handle(event) {
     if (state?.turn !== turn) save(file, { turn, baseline: await snapshot(root) });
     return {};
   }
-  if (kind === 'Stop') return stop(event, state, await snapshot(root));
+  if (kind === 'Stop') return stop(event, state, root, await snapshot(root));
   if (!state || !event.agent_id) return {};
   return reviewEvent(event, file, state, root);
 }

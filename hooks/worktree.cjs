@@ -15,23 +15,67 @@ function worktree(cwd) {
   return { root, metadata };
 }
 
+function isDocumentation(name, modes = []) {
+  // Git uses 000000 for the missing side of an addition or deletion.
+  if (modes.some(mode => mode !== '100644' && mode !== '000000')) return false;
+  const dirs = name.toLowerCase().split('/');
+  const file = dirs.pop();
+  if (dirs.some(dir => dir.startsWith('.') ||
+      ['agents', 'hooks', 'instructions', 'skills', 'vendor'].includes(dir))) return false;
+  if (/^(readme|guide|changelog|contributing)\.(md|markdown|rst|txt)$/.test(file)) return true;
+  return (dirs.includes('docs') || dirs.includes('guides')) &&
+    /\.(md|markdown|rst)$/.test(file) &&
+    !/^(agents|claude|gemini|skill)\./.test(file) &&
+    !/\.(agent|instructions|prompt)\.md$/.test(file);
+}
+
+function documentationStatus(field) {
+  if (field.startsWith('? ')) return isDocumentation(field.slice(2));
+  if (!field.startsWith('1 ')) return false;
+  // Porcelain v2 includes HEAD, index and worktree modes before the two object IDs.
+  const parts = field.split(' ');
+  return isDocumentation(parts.slice(8).join(' '), parts.slice(3, 6));
+}
+
+function requiresReview(root, baseline, current) {
+  if (baseline.changes !== current.changes) return true;
+  if (baseline.head === current.head) return false;
+  // Before the first commit, compare against Git's empty tree.
+  const from = baseline.head === '(initial)'
+    ? git(root, 'hash-object', '-t', 'tree', '--stdin').toString().trim()
+    : baseline.head;
+  // Raw diff pairs each mode/ID record with a path. Check both sides of moves.
+  const diff = git(root, 'diff-tree', '-r', '-z', '--raw', '--no-renames',
+    '--ignore-submodules=none', from, current.head, '--').toString().split('\0');
+  for (let i = 0; diff[i]; i += 2) {
+    const modes = diff[i].slice(1).split(' ', 2);
+    if (!isDocumentation(diff[i + 1], modes)) return true;
+  }
+  return false;
+}
+
 // Status includes HEAD, index object IDs, file modes and deletions. Two edits
 // to the same dirty file can have identical status, so hash the contents too.
 async function snapshot(root) {
   const status = git(root, 'status', '--porcelain=v2', '--branch', '-z',
     '--no-renames', '--untracked-files=all', '--ignore-submodules=none');
-  const hash = createHash('sha256');
-  // Keep the commit ID but ignore tracking metadata changed by background fetches.
+  const changes = createHash('sha256');
+  const docs = createHash('sha256');
+  let head;
   for (const field of status.toString().split('\0')) {
-    if (field.startsWith('# ') && !field.startsWith('# branch.oid ')) continue;
+    if (field.startsWith('# branch.oid ')) head = field.slice('# branch.oid '.length);
+    if (!field || field.startsWith('# ')) continue;
+    const hash = documentationStatus(field) ? docs : changes;
     hash.update(field).update('\0');
   }
+  if (!head) throw new Error('Missing Git revision');
   const dirty = git(root, 'ls-files', '-z', '--modified', '--others', '--exclude-standard');
   for (const name of dirty.toString().split('\0')) {
     if (!name) continue;
     const file = path.join(root, name);
     const stat = lstatSync(file, { throwIfNoEntry: false });
     if (!stat) continue;
+    const hash = stat.isFile() && !(stat.mode & 0o100) && isDocumentation(name) ? docs : changes;
     hash.update(name).update('\0');
     if (stat.isSymbolicLink()) {
       hash.update(readlinkSync(file)).update('\0');
@@ -40,7 +84,7 @@ async function snapshot(root) {
       for await (const chunk of createReadStream(file)) hash.update(chunk);
     }
   }
-  return hash.digest('hex');
+  return { head, changes: changes.digest('hex'), docs: docs.digest('hex') };
 }
 
-module.exports = { worktree, snapshot };
+module.exports = { worktree, snapshot, requiresReview };
