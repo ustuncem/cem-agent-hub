@@ -346,6 +346,7 @@ test('the npm tarball runs offline with npx outside the hub checkout', t => {
     cwd: hub, env: { ...env, npm_config_pack_destination: directory },
   }));
   const files = packed.files.map(file => file.path);
+  assert.ok(files.includes('GUIDE.md'), 'The README links to the setup guide');
   assert.deepEqual(files.filter(file => file.startsWith('.codex/')).sort(),
     ['.codex/agents/reviewer.toml', '.codex/hooks.json']);
   assert.ok(!files.some(file => /^(tests\/|tmp\/|scripts\/sync-vendor)/.test(file)));

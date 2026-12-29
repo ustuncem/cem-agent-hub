@@ -14,6 +14,7 @@
     "node": ">=22"
   },
   "files": [
+    "GUIDE.md",
     "cli.cjs",
     "scripts/install.cjs",
     "scripts/profiles.cjs",
