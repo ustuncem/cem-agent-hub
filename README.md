@@ -4,17 +4,13 @@ I wanted Codex to work the way I do. So I walked GPT through how I build softwar
 
 [Set up the hub](GUIDE.md) · [Read my engineering rules](instructions/base/AGENTS.md) · [Browse the skills](skills/)
 
-## 🧹 Why I care where things go
+## 🧹 Why so many checks?
 
-I’m a bit of a control freak and an obsessive cleaner.
+I’m a bit of a control freak and an obsessive cleaner. “I’ll just clean this up before lunch” is how I end up missing lunch.
 
-Most engineering books tell you to write code other people can understand. Here’s my test.
+By then, the code usually works. I’m just trying to make life a little easier for whoever has to change it in six months. Chances are it’ll be me, and I won’t remember a thing.
 
-It’s your first day on the team. I ask you to change the rule for cancelling an order. You find it in the first place you look.
-
-I probably missed lunch deciding where to put it.
-
-To me, a masterpiece is a project that’s easy to understand on day one and still fun to work on years later.
+Most of the checks in this repo came from explaining to GPT what I do between “it works” and “I’m happy with it.”
 
 ## 🧠 Why I start with `$develop`
 
