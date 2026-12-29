@@ -73,7 +73,7 @@ To challenge a plan before building it, try `$grill-me Stress-test my account in
 
 To decide what to keep or rebuild, try [`$deslop`](skills/deslop/SKILL.md) with a specific target. `$deslop Assess the auth feature.` scores auth alone, even when it shares code with other features. For a repository-wide score, ask for `$deslop Assess the entire repository.` Both examples stop after the assessment.
 
-For a cleanup, try `$deslop Help me improve auth.` You get the score and evidence first. Below 5/10, the agent asks you to seriously consider a rewrite of the requested scope. It then asks about your technical, architectural and business goals and hands the work to `$develop` once you approve implementation.
+For a cleanup, try `$deslop Help me improve auth.` The agent checks whether a new graduate could find, understand, change and verify a rule without learning unrelated features. You see the evidence and score first. The architecture rating caps the score, even if the implementation is polished. Below 5/10, the agent asks you to seriously consider a rewrite of the requested scope. It then asks about your technical, architectural and business goals and hands the work to `$develop` once you approve implementation.
 
 Use [`$develop`](skills/develop/SKILL.md) as the entry point for work across projects. In a checkout without installed skills, ask the agent to read `skills/develop/SKILL.md` directly.
 
