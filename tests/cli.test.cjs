@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
-const { execFileSync, spawnSync } = require('node:child_process');
-const { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync,
+const { execFileSync, execSync, spawnSync } = require('node:child_process');
+const { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync,
   symlinkSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
@@ -34,7 +34,7 @@ function fixture(t) {
     }
     return { root, run, install };
   }
-  return { ...project('my repo'), directory, home, codex, project };
+  return { ...project('my repo'), directory, home, codex, env, project };
 }
 
 function checkAssets(root, wizards, owners) {
@@ -209,4 +209,22 @@ test('an invalid project manifest cannot choose arbitrary files to delete or wri
   assert.equal(read(other), read(path.join(root, 'AGENTS.md')));
   writeFileSync(manifest, '{');
   assert.equal(run('update').status, 1);
+});
+
+test('the npm tarball runs offline with npx outside the hub checkout', t => {
+  const { root, directory, env } = fixture(t);
+  env.npm_config_cache = path.join(directory, 'npm cache');
+  env.npm_config_offline = 'true';
+  const [packed] = JSON.parse(execSync('npm pack --json --ignore-scripts', {
+    cwd: hub, env: { ...env, npm_config_pack_destination: directory },
+  }));
+  const files = packed.files.map(file => file.path);
+  assert.deepEqual(files.filter(file => file.startsWith('.codex/')).sort(),
+    ['.codex/agents/reviewer.toml', '.codex/hooks.json']);
+  assert.ok(!files.some(file => /^(tests\/|tmp\/|scripts\/sync-vendor)/.test(file)));
+  renameSync(path.join(directory, packed.filename), path.join(root, 'hub.tgz'));
+  const options = { cwd: root, env, encoding: 'utf8' };
+  execSync('npx --yes ./hub.tgz init dotnet', options);
+  checkAssets(root, ['dotnet'], ['aaronontheweb', 'dotnet', 'openai']);
+  assert.match(execSync('npx --yes ./hub.tgz update', options), /Already up to date/);
 });

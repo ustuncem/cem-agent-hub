@@ -1,6 +1,54 @@
 # cem-agent-hub
 
-Use the same engineering defaults across projects and add project-specific guidance where needed.
+Teams can give Codex the same engineering defaults across projects and choose the checks each project needs. The npm CLI installs everything in the repository by default so teammates can use the same files after cloning.
+
+## Install with the CLI
+
+Use Git, Node.js 22 or newer and npm. Run the CLI at the root of the target Git worktree. Choose one profile per worktree from `dotnet`, `go`, `typescript`, `react` or `react-native`.
+
+To try a build before publication, run `npm pack` in the hub checkout. From the target repository, pass the resulting tarball to `npx`. Use the actual path and filename printed by npm.
+
+```sh
+npx ../cem-agent-hub/cem-agent-hub-0.1.0.tgz init dotnet --dry-run
+npx ../cem-agent-hub/cem-agent-hub-0.1.0.tgz init dotnet
+```
+
+Once published, use the package name directly. For an ASP.NET project, run
+
+```sh
+npx cem-agent-hub init dotnet
+```
+
+Review the generated files, [enable the hooks](#enable-in-local-codex) and commit the installation alongside the project. The CLI leaves application code and dependencies alone.
+
+| Project path | Contents |
+| --- | --- |
+| `AGENTS.md` | Engineering defaults followed by the selected profile |
+| `.agents/skills/` | Shared skills, flows and only the wizards named by the profile |
+| `.agents/vendor/` | Pinned sources, licenses and supporting files for those wizards, when needed |
+| `.codex/agents/reviewer.toml`, `.codex/hooks.json`, `hooks/` | Independent reviewer and validation hooks |
+| `.codex/cem-agent-hub.json` | Installed version, scope, profile and file checksums for updates |
+
+For example, `react-native` also installs the React and TypeScript wizards and their Cursor references. The Go profile needs no vendor files. The package bundles all profiles so installation can verify and copy the selected references offline.
+
+### Share skills across projects
+
+Use `npx cem-agent-hub init dotnet --global` to share the defaults in `$CODEX_HOME/AGENTS.md` (normally `~/.codex/AGENTS.md`) and the skills and vendors under `~/.agents/`. The profile, reviewer, hooks and project installation record stay in the repository. Each developer using this mode needs to initialize their own shared files.
+
+Adding another project with `--global` keeps previously selected profiles available. The shared record at `~/.agents/cem-agent-hub.json` tracks them together. Changes to shared files affect every project that uses them.
+
+### Update a CLI installation
+
+Run the new package from the same Git root. The CLI reads the saved profile and applies the contents of the version you run. For a published release, use
+
+```sh
+npx cem-agent-hub@latest update --dry-run
+npx cem-agent-hub@latest update
+```
+
+For shared installs, add `--global` to both commands. This updates the shared files and the current project's files. Run it in each additional project to refresh its own hooks, reviewer and profile. For a local build, substitute the path to the new tarball for `cem-agent-hub@latest`.
+
+Both commands check for conflicts before writing. Repeating `init` with the same profile and scope also reconciles the installation. Missing files are restored. Unmodified files can be refreshed and retired assets removed. If a managed file has local edits, back it up outside the managed paths, move it aside, retry and review the differences. An active `AGENTS.override.md` takes priority and blocks installation. After an interruption, retry with the same package version.
 
 ## Start with a goal
 
@@ -34,9 +82,9 @@ You can also use skills directly. [Investigate](skills/investigate/SKILL.md) a q
 
 For test-first development, [tdd](skills/tdd/SKILL.md) exercises one behavior at a time. If cancellation incorrectly succeeds after shipment, write a test expecting rejection and an unchanged order. Confirm it fails because the order was cancelled, fix the rule and rerun the same test.
 
-## Setup
+## Setup from a checkout
 
-Run [setup.cjs](setup.cjs) from this checkout with Git and Node.js 22 or newer. Cloning alone changes nothing. Preview either command with `--dry-run`.
+The original [setup.cjs](setup.cjs) remains available for projects that need separate profiles in nested directories. It installs all skills and vendors for the user and does not create CLI update records. Use Git and Node.js 22 or newer. Preview either command with `--dry-run`.
 
 ### Once per user
 
@@ -86,7 +134,7 @@ The [weekly workflow](.github/workflows/vendor-updates.yml) checks the default b
 
 - Run `node scripts/sync-vendor.cjs` to verify the pins against GitHub or rebuild missing owner directories. The sync refuses to replace locally edited snapshots.
 - Run `node scripts/sync-vendor.cjs --update` to propose changes from upstream default branches in your checkout. Only changes to selected files or licenses advance a pin. Inspect `git diff -- vendor` and new files, check the guidance against both wizards and run `node --test` before accepting updates.
-- To update an existing installation, compare the checkout with the installed files and back up local edits. Move changed wizard folders, affected `~/.agents/vendor/<owner>/` folders and the old `~/.agents/vendor/versions.json` aside if present. Rerun `node setup.cjs user` and reconcile any customizations. See [existing files and retries](#existing-files-and-retries) if you maintain merged defaults.
+- For [CLI installations](#update-a-cli-installation), run `update` from the desired release. For installations made with `setup.cjs`, compare the checkout with the installed files and back up local edits. Move changed wizard folders, affected `~/.agents/vendor/<owner>/` folders and the old `~/.agents/vendor/versions.json` aside if present. Rerun `node setup.cjs user` and reconcile any customizations. See [existing files and retries](#existing-files-and-retries) if you maintain merged defaults.
 
 ## Before a coding task finishes
 
@@ -100,7 +148,7 @@ The [implementation review](skills/validate-implementation/SKILL.md) checks stru
 
 This hub's [AGENTS.md](AGENTS.md) points directly to the canonical skills in this checkout. The independent final reviewer requests GPT-6.3 Astra with `xhigh` reasoning effort. The validation skill describes the fallback when named profiles or that model are unavailable.
 
-Run `node --test` from the hub to check flow links, wizard selection, installation and hook behavior in temporary repositories. These checks run independently of your client's trust settings.
+Run `npm test` from the hub to check flow links, wizard selection, installation and hook behavior in temporary repositories. The suite also runs `npx` offline against a freshly packed tarball. These checks run independently of your client's trust settings.
 
 ### What the hooks enforce
 

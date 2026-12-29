@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "description": "Install project-specific Codex instructions, skills and review hooks.",
   "license": "MIT",
-  "repository": "github:ustuncem/cem-agent-hub",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ustuncem/cem-agent-hub.git"
+  },
   "bin": {
     "cem-agent-hub": "cli.cjs"
   },
