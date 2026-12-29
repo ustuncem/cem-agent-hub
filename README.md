@@ -16,6 +16,8 @@ Use [`$develop`](skills/develop/SKILL.md) as the entry point for work across pro
 
 For a complex feature, agree on acceptance scenarios first. The supervisor runs independent pieces in parallel when available, reviews each piece before releasing dependent work and decides what regression coverage adds value. It then verifies the complete journey and requests an independent review. The [engineering defaults](instructions/base/AGENTS.md) specify when work needs explicit approval, including before generalizing existing code or migrating its callers.
 
+Start `$develop` at `xhigh` to let the supervisor make design and coverage decisions directly. It assigns [reasoning effort by responsibility](skills/develop/SKILL.md#reasoning-effort) so routine implementation can use a lower setting while complex work gets closer review.
+
 ## Flows, skills and wizards
 
 When adding guidance, give each rule one home. Keep standing rules such as making atomic commits in `AGENTS.md` so every flow inherits them.
