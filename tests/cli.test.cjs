@@ -44,6 +44,11 @@ function checkAssets(root, wizards, owners) {
     'grill-me/agents/openai.yaml', 'grill-me/LICENSE.md']) {
     assert.equal(read(path.join(skills, file)), read(path.join(hub, 'skills', file)));
   }
+  for (const name of readdirSync(skills)) {
+    if (!existsSync(path.join(skills, name, 'SKILL.md'))) continue;
+    const policy = read(path.join(skills, name, 'agents/openai.yaml'));
+    assert.match(policy, /^policy:\r?\n  allow_implicit_invocation: false\r?$/m, name);
+  }
   assert.ok(!existsSync(path.join(skills, 'grilling')));
   assert.ok(existsSync(path.join(skills, 'validate-implementation/SKILL.md')));
   assert.deepEqual(readdirSync(skills).filter(name => name.endsWith('-wizard')).sort(),
@@ -249,6 +254,7 @@ function previousRelease(directory) {
   }
   writeFileSync(path.join(copy, 'package.json'), JSON.stringify({ version: '0.0.1' }));
   writeFileSync(path.join(copy, 'skills/develop/SKILL.md'), 'previous skill');
+  rmSync(path.join(copy, 'skills/develop/agents/openai.yaml'));
   writeFileSync(path.join(copy, 'skills/develop/retired.md'), 'retired');
   mkdirSync(path.join(copy, 'skills/retired/agents'), { recursive: true });
   writeFileSync(path.join(copy, 'skills/retired/agents/openai.yaml'), 'interface: {}');
