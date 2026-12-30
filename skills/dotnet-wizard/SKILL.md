@@ -11,7 +11,20 @@ Keep the change compatible with every project that consumes it. Use the same con
 
 For .NET backends, follow explicit decisions and established production conventions for each responsibility. Where those leave a gap, use the [offline backend architecture](references/backend-architecture.md) as the default before considering upstream examples. This includes the first use case in an otherwise populated solution. Skip the reference for unrelated libraries, tools and UI projects.
 
-During design, cite the relevant local path or reference section and trace one request through its owners. For example, a health controller establishes a controller precedent. Test-only routes do not override it, and an empty Application assembly still needs a handler for the first business use case. Resolve consequential departures before splitting work. During implementation and review, check those owners against the actual code. Use the installed reference offline and report it if missing.
+For example, a health controller establishes a controller precedent. Test-only routes do not override it, and an empty Application assembly still needs a handler for the first business use case. Use the installed references offline and report any missing guidance.
+
+## Discover backend conventions
+
+Before splitting work, trace one comparable production request from host startup through dispatch, validation, data access and the response. Follow registration extensions into their implementations. For a first feature, trace the proposed path against the offline examples. Check only affected concerns. Reuse the findings across assignments and review, revisiting them when their inputs change.
+
+| Concern | Local evidence to check | Offline example |
+| --- | --- | --- |
+| HTTP, configuration and DI | Controller or route registration, binding, error translation, settings sections, options validation, assembly markers, service lifetimes and provider choices | [Automatic registration](references/registration-examples.md#automatic-registration) |
+| Messaging and events | Sender, command and query contracts, handlers, domain events, publisher and delivery timing | [Messaging](references/registration-examples.md#messaging) |
+| Validation | Validator visibility, scanned assemblies, behavior order, async rules and failure mapping | [Validation](references/registration-examples.md#validation) |
+| Persistence | Context and model discovery, configuration classes, repositories, unit of work, read projections and transaction scope | [Persistence](references/registration-examples.md#persistence) |
+
+In the design trace, cite local paths and symbols for established choices and the fallback section for each gap. State what is discovered automatically and which registrations need edits. Resolve consequential departures before implementation. During implementation and review, check the actual owners against the design. Use the real host to verify dispatch and failure paths. A successful build alone cannot prove registration.
 
 ## Establish the project constraints
 
@@ -20,8 +33,10 @@ Run `dotnet --version` from the build's working directory. Read the affected pro
 With MSBuild 17.8 or later, inspect the [evaluated properties](https://learn.microsoft.com/visualstudio/msbuild/evaluate-items-and-properties) for each affected framework and configuration.
 
 ```sh
-dotnet msbuild <project> -p:TargetFramework=<tfm> -p:Configuration=<configuration> -getProperty:LangVersion,Nullable
+dotnet msbuild <project> -p:TargetFramework=<tfm> -p:Configuration=<configuration> -getProperty:LangVersion,Nullable,ProjectAssetsFile -getItem:PackageReference
 ```
+
+For each relevant package, compare evaluated direct references and central versions with the target's resolved graph in `ProjectAssetsFile` after restore. Check actual production calls and registrations for active use. A central version or transitive dependency alone establishes no convention. Report stale or missing restore evidence. Use compatible APIs and add packages only for a demonstrated need.
 
 A newer SDK alone does not establish which language features and APIs are available. Preserve shared build and NuGet configuration unless the task requires changing it.
 

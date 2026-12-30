@@ -58,7 +58,7 @@ Keep `GetOrderByIdQuery.cs`, `GetOrderByIdQueryHandler.cs` and `OrderResponse.cs
 
 Put custom EF mappings in `Configurations/<Entity>Configuration.cs` beside the owning context, each implementing `IEntityTypeConfiguration<T>`. Discover them with `ApplyConfigurationsFromAssembly` using that assembly. Keep context-wide settings and required base behavior in `OnModelCreating`. Preserve Identity's base mappings before applying custom overrides. Keep migrations with their context. Register repositories and bind the unit of work to the same scoped context used for writes.
 
-The reference uses MediatR `ISender`, command and query handler interfaces, FluentValidation validators and pipeline behaviors under `Application/Abstractions/Behaviors/`. Register handlers and validators by assembly in Application. Writes use EF Core and direct query projections use Dapper. Respect existing dependencies and the project's approval rules for new packages. Preserve the layout and responsibilities when implementation choices differ.
+Use the [registration examples](registration-examples.md) to follow one order from dispatch through validation and persistence. Preserve the layout and responsibilities when the project's dependencies differ.
 
 ## Review
 

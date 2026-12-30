@@ -33,6 +33,20 @@ test('the .NET wizard links to its offline backend reference before the upstream
   assert.match(guide, /IEntityTypeConfiguration/);
 });
 
+test('the .NET wizard routes each registration concern to a local C# example', () => {
+  const directory = path.join(skills, 'dotnet-wizard');
+  const wizard = read(path.join(directory, 'SKILL.md'));
+  const examples = 'references/registration-examples.md';
+  const guide = read(path.join(directory, examples)).replaceAll('\r\n', '\n');
+  assert.doesNotMatch(guide, /https?:\/\//);
+  for (const heading of ['Automatic registration', 'Messaging', 'Validation', 'Persistence']) {
+    const anchor = heading.toLowerCase().replaceAll(' ', '-');
+    assert.ok(wizard.includes(`](${examples}#${anchor})`), heading);
+    const section = guide.split('## ' + heading + '\n').at(1)?.split('\n## ')[0];
+    assert.match(section ?? '', /^```csharp$/m, heading);
+  }
+});
+
 test('develop settles design before decomposition and coverage before implementation', () => {
   const steps = read(path.join(skills, 'develop/SKILL.md')).split(/\r?\n/)
     .filter(line => /^\d+\. /.test(line));
