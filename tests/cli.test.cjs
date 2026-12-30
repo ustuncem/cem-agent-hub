@@ -113,6 +113,8 @@ test('--path installs separate instructions and updates all projects from the Gi
   const api = 'services/identity';
   mkdirSync(path.join(root, api), { recursive: true });
   mkdirSync(path.join(root, 'business'));
+  const debugging = path.join(root, api, 'DEBUGGING.md');
+  writeFileSync(debugging, 'Use the local identity sandbox.');
   const dotnet = ['init', 'dotnet', '--path', api];
   assert.match(install(...dotnet, '--dry-run'), /Would create .*identity[/\\]AGENTS\.md/);
   assert.deepEqual(readdirSync(root).sort(), ['.git', 'business', 'services']);
@@ -140,10 +142,12 @@ test('--path installs separate instructions and updates all projects from the Gi
   assert.match(install('update', '--dry-run'), /Would create .*identity/);
   assert.ok(!existsSync(identity) && !existsSync(business));
   install('update');
+  assert.equal(read(debugging), 'Use the local identity sandbox.');
   for (const [folder, profile] of [['', 'base'], [api, 'dotnet'], ['business', 'go']]) {
     assert.equal(read(path.join(root, folder, 'AGENTS.md')),
       read(path.join(hub, 'instructions', profile, 'AGENTS.md')));
-    if (folder) assert.deepEqual(readdirSync(path.join(root, folder)), ['AGENTS.md']);
+    if (folder) assert.deepEqual(readdirSync(path.join(root, folder)).sort(),
+      folder === api ? ['AGENTS.md', 'DEBUGGING.md'] : ['AGENTS.md']);
   }
   assert.match(install('update'), /Already up to date/);
 });

@@ -97,6 +97,24 @@ Start `$develop` at `xhigh` to let the supervisor make design and coverage decis
 
 For complex investigations, [research](skills/research/SKILL.md) delegates local and web questions as needed. For example, one researcher can trace how an order is saved while another checks the documented concurrency guarantees for the project's database provider. The supervisor reconciles the evidence before deciding how to proceed. Routine lookups stay local to the supervisor.
 
+## Project debugging tools
+
+Give the agent enough information to reproduce a problem and check the result. The [verification skill](skills/verify/SKILL.md#prepare-the-environment) follows the project's `AGENTS.md` first. If the CLI manages that file, put local details in an optional `DEBUGGING.md` at the affected project's root. For a project installed with `--path services/identity`, use `services/identity/DEBUGGING.md`. The hub leaves that file under your control during updates.
+
+For example, an API project with a test tenant might include these notes in `DEBUGGING.md`.
+
+```markdown
+# Reproducing checkout issues
+
+- Start the local API and database with `docker compose up api db`.
+- Run `npm run seed:checkout` to create a disposable tenant with an unpaid order.
+- Run the retry case in the Checkout Postman collection against the local API.
+- Match the request ID in `docker compose logs api` to the invoice saved for the order.
+- Run `npm run reset:checkout` to remove only that tenant.
+```
+
+Include only details your project needs. The agent checks existing scripts, tests, CI and documentation for missing steps, then uses available tools such as Postman for APIs, Playwright for web journeys or Maestro for mobile.
+
 ## Flows, skills and wizards
 
 When adding guidance, give each rule one home. Keep standing rules such as making atomic commits in `AGENTS.md` so every flow inherits them. For each new skill, set `policy.allow_implicit_invocation` to `false` in its [agents/openai.yaml](skills/develop/agents/openai.yaml).
