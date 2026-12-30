@@ -8,7 +8,7 @@ description: Split a large software change into dependency-ordered, independentl
 Give each implementer one outcome they can prove and the supervisor a way to integrate it safely.
 
 - Start from the agreed scenarios and contract owners. Split by observable responsibility. Keep a tightly coupled change with its callers and tests when splitting would leave an unbuildable or untestable step.
-- For each piece, name its outcome, owned files or boundaries, actual prerequisites, check and review question. Distinguish needing a stable contract from needing its complete implementation.
+- For each piece, name its outcome, owned files or boundaries, actual prerequisites, check and review question. A stable contract can unblock parallel work before its implementation exists. If two writers could make conflicting decisions about the same rule, failure or transaction, settle ownership first even when their files are disjoint.
 - Split again while a piece contains independently verifiable outcomes. Stop when it has one responsibility and further division would require throwaway interfaces, duplicate work or constant coordination.
 - Check for cycles, missing prerequisites and overlapping writes, including generated artifacts, migrations and shared fixtures. Resolve cycles by settling the contract first or combining inseparable work. Assign one writer per shared resource.
 - Present a dependency graph or compact list in commit order. Mark all pieces ready to start together. Reserve integration of shared outputs for one owner.

@@ -20,11 +20,14 @@ test('every profile names available code quality wizards', () => {
   }
 });
 
-test('develop routes each piece through coverage selection before implementation', () => {
+test('develop settles design before decomposition and coverage before implementation', () => {
   const steps = read(path.join(skills, 'develop/SKILL.md')).split(/\r?\n/)
     .filter(line => /^\d+\. /.test(line));
+  const design = steps.findIndex(line => line.includes('](../architect/SKILL.md)'));
+  const split = steps.findIndex(line => line.includes('](../decompose/SKILL.md)'));
   const coverage = steps.findIndex(line => line.includes('](../testing/SKILL.md)'));
   const implementation = steps.findIndex(line => line.includes('](../implement-slice/SKILL.md)'));
+  assert.ok(design >= 0 && design < split && split < coverage, 'Settle ownership before splitting the work');
   assert.ok(coverage >= 0 && coverage < implementation, 'Choose coverage before assigning the piece');
 });
 

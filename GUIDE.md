@@ -107,7 +107,9 @@ Use [`$develop`](skills/develop/SKILL.md) when you want Codex to choose a flow a
 | `$develop Reduce checkout latency for large baskets.` | [Performance](skills/develop/flows/performance.md) |
 | `$develop Why does checkout load the customer twice?` | [Investigation](skills/develop/flows/investigation.md), read-only |
 
-For a complex feature, agree on acceptance scenarios first. Before each piece starts, the supervisor decides how to check it. Use test-first development when a focused test can reliably expose missing behavior or reproduce a bug.
+For a complex feature, agree on acceptance scenarios first. Before splitting work, the supervisor [traces a complete use case](skills/architect/SKILL.md#check-one-complete-use-case) and identifies who makes each decision. The plan cites established examples and fills gaps from the project's wizard. Workers receive the relevant decisions and the reviewer checks them against the implementation. A routine local change can follow a single proven example.
+
+Before each piece starts, the supervisor decides how to check it. Use test-first development when a focused test can reliably expose missing behavior or reproduce a bug.
 
 The supervisor runs independent pieces in parallel when available. Before each commit, the supervisor or a read-only agent reviews the piece. The architecture check looks at where rules live and which components depend on each other, without rerunning tests. The supervisor commits verified work locally in dependency order, verifies the complete journey and requests an independent review. The [engineering defaults](instructions/base/AGENTS.md) specify when work needs explicit approval, including before generalizing existing code or migrating its callers.
 
