@@ -40,7 +40,8 @@ function fixture(t) {
 function checkAssets(root, wizards, owners) {
   const skills = path.join(root, '.agents/skills');
   const vendor = path.join(root, '.agents/vendor');
-  for (const file of ['deslop/SKILL.md', 'develop/flows/feature.md', 'grill-me/SKILL.md',
+  for (const file of ['debug/SKILL.md', 'verify/SKILL.md', 'deslop/SKILL.md',
+    'develop/flows/feature.md', 'grill-me/SKILL.md',
     'grill-me/agents/openai.yaml', 'grill-me/LICENSE.md']) {
     assert.equal(read(path.join(skills, file)), read(path.join(hub, 'skills', file)));
   }
@@ -258,6 +259,7 @@ function previousRelease(directory) {
   }
   writeFileSync(path.join(copy, 'package.json'), JSON.stringify({ version: '0.0.1' }));
   writeFileSync(path.join(copy, 'skills/develop/SKILL.md'), 'previous skill');
+  rmSync(path.join(copy, 'skills/debug'), { recursive: true });
   rmSync(path.join(copy, 'skills/develop/agents/openai.yaml'));
   writeFileSync(path.join(copy, 'skills/develop/retired.md'), 'retired');
   mkdirSync(path.join(copy, 'skills/retired/agents'), { recursive: true });
