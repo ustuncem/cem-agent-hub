@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
-const { execFileSync, execSync, spawnSync } = require('node:child_process');
+const { execFileSync, execSync, spawn, spawnSync } = require('node:child_process');
+const { once } = require('node:events');
 const { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync,
   writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
@@ -159,6 +160,29 @@ test('manual issue tracking setup shares the Git root and preserves the first ch
   assert.equal(setup('project', 'go', root, '--tracker', 'other').status, 1);
   assert.ok(!existsSync(path.join(root, 'AGENTS.md')));
   assert.deepEqual(JSON.parse(read(file)), { tracker: 'linear', destination: 'Orders team' });
+});
+
+test('manual issue tracking rechecks destinations changed during the prompt', async t => {
+  const { root, home } = fixture(t);
+  const conflict = path.join(root, 'AGENTS.md');
+  const interactive = path.join(home, 'interactive.cjs');
+  writeFileSync(interactive, 'process.stdin.isTTY = process.stdout.isTTY = true;');
+  const child = spawn(process.execPath, ['--require', interactive, path.resolve(__dirname, '../setup.cjs'),
+    'project', 'go', root], { cwd: root, timeout: 10000 });
+  const closed = once(child, 'close');
+  let error = '';
+  child.stderr.on('data', chunk => { error += chunk; });
+  child.stdout.once('data', () => {
+    writeFileSync(conflict, 'concurrent edit');
+    child.stdout.once('data', () => child.stdin.end('OPS\n'));
+    child.stdin.write('jira\n');
+  });
+  const [status] = await closed;
+  assert.equal(status, 1);
+  assert.match(error, /Conflict.*AGENTS\.md/);
+  assert.equal(read(conflict), 'concurrent edit');
+  assert.ok(!existsSync(path.join(root, '.codex')));
+  assert.ok(!existsSync(path.join(root, 'hooks')));
 });
 
 test('nested profiles share one working review hook at the Git root', t => {

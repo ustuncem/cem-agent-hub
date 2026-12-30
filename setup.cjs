@@ -49,7 +49,7 @@ function userFiles(plan, keep) {
   }
 }
 
-function projectFiles(plan, profile, directory, keep) {
+async function projectFiles(plan, profile, directory, values) {
   const profiles = readdirSync(path.join(__dirname, 'instructions'), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && entry.name !== 'base').map(entry => entry.name);
   if (!profiles.includes(profile)) throw new Error('Choose a profile from ' + profiles.join(', '));
@@ -62,12 +62,14 @@ function projectFiles(plan, profile, directory, keep) {
   if (relative.split(path.sep)[0] === '..' || path.isAbsolute(relative)) {
     throw new Error('Project must be inside its Git worktree');
   }
-  instructions(plan, project, profile, keep);
+  // Check overrides and file conflicts after the user has finished answering.
+  const tracking = await planTracking(root, values);
+  instructions(plan, project, profile, values['keep-instructions']);
   for (const name of ['hooks/worktree.cjs', 'hooks/validation.cjs',
     '.codex/agents/reviewer.toml', '.codex/hooks.json']) {
     plan.set(path.join(root, name), path.join(__dirname, name));
   }
-  return root;
+  return tracking;
 }
 
 function missing(target, source) {
@@ -92,18 +94,16 @@ async function setup() {
   });
   const [scope, profile, directory] = positionals;
   const plan = new Map();
-  const keep = values['keep-instructions'];
-  let root;
+  let tracking;
   if (scope === 'user' && positionals.length === 1 && !values.tracker && !values.destination) {
-    userFiles(plan, keep);
+    userFiles(plan, values['keep-instructions']);
   } else if (scope === 'project' && positionals.length === 3 && directory) {
-    root = projectFiles(plan, profile, directory, keep);
+    tracking = await projectFiles(plan, profile, directory, values);
   } else {
     throw new Error('Usage: node setup.cjs (user | project <profile> <directory> [--tracker <name>] [--destination <target>]) [--dry-run] [--keep-instructions]');
   }
 
   const additions = [...plan].filter(([target, source]) => missing(target, source));
-  const tracking = root && await planTracking(root, values);
   if (tracking) {
     if (!values['dry-run']) {
       mkdirSync(path.dirname(tracking.file), { recursive: true });
