@@ -33,18 +33,28 @@ function projectFiles({ profiles, projects }, global) {
 }
 
 // Follow the same wizard names and relative links that Codex reads.
-function skillFiles(selected) {
+function wizardsForProfiles(selected) {
   const wizards = new Set();
   for (const profile of selected) {
     const names = [...instructions(profile).matchAll(/`([\w-]+-wizard)`/g)];
     if (!names.length) throw new Error('No wizards in profile ' + profile);
     for (const [, name] of names) wizards.add(name);
   }
+  return wizards;
+}
+
+function linkedVendorOwners(wizards) {
   const owners = new Set();
   for (const wizard of wizards) {
     const text = read('skills/' + wizard + '/SKILL.md').toString();
     for (const [, owner] of text.matchAll(/\]\(\.\.\/\.\.\/vendor\/([\w-]+)\//g)) owners.add(owner);
   }
+  return owners;
+}
+
+function skillFiles(selected) {
+  const wizards = wizardsForProfiles(selected);
+  const owners = linkedVendorOwners(wizards);
   const files = new Map();
   const skills = path.join(hub, 'skills');
   for (const entry of readdirSync(skills, { recursive: true, withFileTypes: true })) {
@@ -55,6 +65,7 @@ function skillFiles(selected) {
     if (parts[0].endsWith('-wizard') && !wizards.has(parts[0])) continue;
     files.set('.agents/skills/' + parts.join('/'), readFileSync(file));
   }
+
   if (!owners.size) return files;
   const pins = sources(vendor).filter(entry => owners.has(entry.repo.split('/')[0]));
   if (pins.length !== owners.size) throw new Error('Missing vendor pin for ' + [...wizards].join(', '));
