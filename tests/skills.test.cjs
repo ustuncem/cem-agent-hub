@@ -20,6 +20,19 @@ test('every profile names available code quality wizards', () => {
   }
 });
 
+test('the .NET wizard links to its offline backend reference before the upstream examples', () => {
+  const directory = path.join(skills, 'dotnet-wizard');
+  const wizard = read(path.join(directory, 'SKILL.md'));
+  const reference = 'references/backend-architecture.md';
+  const link = wizard.indexOf('](' + reference + ')');
+  assert.ok(link >= 0 && link < wizard.indexOf('](../../vendor/'));
+  const guide = read(path.join(directory, reference));
+  assert.doesNotMatch(guide, /https?:\/\//);
+  assert.match(guide, /CommandHandler/);
+  assert.match(guide, /QueryHandler/);
+  assert.match(guide, /IEntityTypeConfiguration/);
+});
+
 test('develop settles design before decomposition and coverage before implementation', () => {
   const steps = read(path.join(skills, 'develop/SKILL.md')).split(/\r?\n/)
     .filter(line => /^\d+\. /.test(line));

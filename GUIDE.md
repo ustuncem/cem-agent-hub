@@ -195,6 +195,8 @@ For other conflicts, compare the source and destination before proceeding. If yo
 
 The [.NET profile](instructions/dotnet/AGENTS.md) includes [`$dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for design, implementation, debugging and review. Call it directly or use it through a requested workflow such as `$develop`. The wizard checks the project's SDK, targets, analyzers, formatting and test execution. It combines [C#](vendor/aaronontheweb/csharp-coding-standards/SKILL.md), [ASP.NET Core](vendor/openai/aspnet-core/SKILL.md) and [EF Core](vendor/dotnet/optimizing-ef-core-queries/SKILL.md) guidance as needed.
 
+For a new .NET backend, the wizard includes an [offline architecture reference](skills/dotnet-wizard/references/backend-architecture.md). It travels with the profile and updates with the hub. Explicit decisions and established production patterns take precedence for the responsibilities they cover. For example, a service with a health controller and an empty Application project keeps controllers and uses the reference for its first command handler. A service with an established Minimal API keeps that model.
+
 To add a technology, start with an existing skill if it covers the checks you need. Keep the entry point in `skills/<technology>-wizard/SKILL.md` and describe its scope in the relevant `instructions/<type>/AGENTS.md`. A profile can name several optional wizards. The installer uses those names to select the files to copy.
 
 The [Go](instructions/go/AGENTS.md) and [TypeScript](instructions/typescript/AGENTS.md) profiles include their respective wizards. [React](instructions/react/AGENTS.md) includes both React and TypeScript wizards. [React Native](instructions/react-native/AGENTS.md) adds a wizard for native platform checks.

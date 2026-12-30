@@ -1,11 +1,17 @@
 ---
 name: dotnet-wizard
-description: Check C# code, ASP.NET Core applications, EF Core data access, .NET tests and build settings for compatibility, correctness and diagnostic issues.
+description: Guide .NET backend architecture and check C# code, ASP.NET Core applications, EF Core data access, tests and build settings.
 ---
 
 # .NET code quality
 
 Keep the change compatible with every project that consumes it. Use the same constraints to choose an implementation and to review it.
+
+## Architecture reference
+
+For .NET backends, follow explicit decisions and established production conventions for each responsibility. Where those leave a gap, use the [offline backend architecture](references/backend-architecture.md) as the default before considering upstream examples. This includes the first use case in an otherwise populated solution. Skip the reference for unrelated libraries, tools and UI projects.
+
+During design, cite the relevant local path or reference section and trace one request through its owners. For example, a health controller establishes a controller precedent. Test-only routes do not override it, and an empty Application assembly still needs a handler for the first business use case. Resolve consequential departures before splitting work. During implementation and review, check those owners against the actual code. Use the installed reference offline and report it if missing.
 
 ## Establish the project constraints
 
