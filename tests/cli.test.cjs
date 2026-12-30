@@ -40,7 +40,8 @@ function fixture(t) {
 function checkAssets(root, wizards, owners) {
   const skills = path.join(root, '.agents/skills');
   const vendor = path.join(root, '.agents/vendor');
-  for (const file of ['debug/SKILL.md', 'verify/SKILL.md', 'deslop/SKILL.md',
+  for (const file of ['business-analyst/SKILL.md', 'business-analyst/publishing.md',
+    'debug/SKILL.md', 'verify/SKILL.md', 'deslop/SKILL.md',
     'develop/flows/bug-fix.md', 'develop/flows/feature.md', 'grill-me/SKILL.md',
     'grill-me/agents/openai.yaml', 'grill-me/LICENSE.md']) {
     assert.equal(read(path.join(skills, file)), read(path.join(hub, 'skills', file)));
@@ -92,6 +93,27 @@ for (const [profile, wizards, owners] of [
     assert.match(install('init', profile), /Already up to date/);
   });
 }
+
+test('business analyst installs with explicit invocation and reachable interview and publishing guidance', t => {
+  const { root, install } = fixture(t);
+  install('init', 'go', '--tracker', 'markdown', '--destination', 'docs/issues');
+  const analyst = path.join(root, '.agents/skills/business-analyst');
+  const policy = read(path.join(analyst, 'agents/openai.yaml'));
+  assert.match(policy, /^policy:\r?\n  allow_implicit_invocation: false\r?$/m);
+  const skill = read(path.join(analyst, 'SKILL.md'));
+  const links = [...skill.matchAll(/\]\(([^)]+)\)/g)].map(([, link]) => link);
+  assert.ok(links.includes('publishing.md'));
+  assert.ok(links.includes('../grill-me/SKILL.md#run-the-interview-in-rounds'));
+  for (const link of links) {
+    const [file, anchor] = link.split('#');
+    const guidance = read(path.resolve(analyst, file));
+    if (anchor) {
+      const headings = [...guidance.matchAll(/^#+ (.+)$/gm)];
+      assert.ok(headings.some(([, title]) => title.toLowerCase().replace(/ +/g, '-') === anchor), link);
+    }
+  }
+  assert.ok(!existsSync(path.join(root, 'docs/issues')));
+});
 
 test('issue tracking defaults to GitHub and stays editable across init and update', t => {
   const { root, install, run } = fixture(t);
@@ -307,6 +329,7 @@ function previousRelease(directory) {
   }
   writeFileSync(path.join(copy, 'package.json'), JSON.stringify({ version: '0.0.1' }));
   writeFileSync(path.join(copy, 'skills/develop/SKILL.md'), 'previous skill');
+  rmSync(path.join(copy, 'skills/business-analyst'), { recursive: true });
   rmSync(path.join(copy, 'skills/debug'), { recursive: true });
   rmSync(path.join(copy, 'skills/develop/agents/openai.yaml'));
   writeFileSync(path.join(copy, 'skills/develop/retired.md'), 'retired');

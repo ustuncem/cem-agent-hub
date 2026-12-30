@@ -85,6 +85,10 @@ Both commands check for conflicts before writing. Repeating `init` with the same
 
 You choose when a hub skill starts. `Fix duplicate invoices on retries.` uses the standing project instructions and review checks. Add `$develop` to request the bug fix workflow. That one request covers its documented supporting skills and relevant wizards for the task. You can also ask for any installed skill directly.
 
+To prepare work for implementers, try [`$business-analyst`](skills/business-analyst/SKILL.md) at `xhigh`. For example, `$business-analyst Let branch managers browse orders for their own branch. Prepare the backlog.` The analyst checks the domain vocabulary, walks through the successful journey and asks about unresolved rules and exceptions. Complex requests can use parallel investigators at `high`.
+
+An independent business reviewer at `xhigh` checks the requirements, acceptance criteria and priorities. Small features stay in one issue. Larger requests get a parent and linked tasks in dependency order. Review the proposed issues and [tracking destination](#choose-where-to-track-issues) before approving publication. The analyst verifies the published work and stops. You decide when to start implementation.
+
 To challenge a plan before building it, try `$grill-me Stress-test my account invitation design.` The [interview](skills/grill-me/SKILL.md) groups independent questions into rounds, recommends an answer for each and waits for your decisions. It ends with a summary for you to confirm. Every profile includes this standalone adaptation of Matt Pocock's [MIT-licensed interview](skills/grill-me/LICENSE.md).
 
 To decide what to keep or rebuild, try [`$deslop`](skills/deslop/SKILL.md) with a specific target. `$deslop Assess the auth feature.` scores auth alone, even when it shares code with other features. For a repository-wide score, ask for `$deslop Assess the entire repository.` Both examples stop after the assessment.
