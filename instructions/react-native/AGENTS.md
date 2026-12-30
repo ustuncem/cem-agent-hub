@@ -1,3 +1,3 @@
 # React Native engineering
 
-Apply `react-native-wizard` to native UI and platform integration, `react-wizard` to components and hooks, and `typescript-wizard` to TypeScript including TSX. Use the applicable checks during implementation and review.
+This profile offers three optional wizards. `react-native-wizard` covers native UI and platform integration, `react-wizard` covers components and hooks, and `typescript-wizard` covers TypeScript including TSX.

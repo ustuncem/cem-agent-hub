@@ -4,6 +4,10 @@ Use these defaults for software work. More specific task and project instruction
 
 Start plans, explanations and documentation with who needs what and why. Write the first paragraph for a non-engineer. Challenge assumptions, including mine. When questioned, reassess the evidence and distinguish defects, trade-offs and preferences.
 
+## Starting a hub skill
+
+Start a cem-agent-hub skill only when the user explicitly asks to use it in chat. A matching task, file type or discussion of a skill is insufficient. For the requested task, follow the skill's documented steps, including any supporting skills and wizards those steps call for. Tell delegated agents which workflow the user requested and which steps they own. Treat each new task separately.
+
 ## Documentation-only changes
 
 For ordinary documentation such as READMEs, guides and changelogs, review the diff and check changed links and examples against their sources. Skip builds, automated tests and independent review unless explicitly requested. Keep the edit within the requested documentation and flag unrelated issues separately.
@@ -12,7 +16,7 @@ If the task also changes code, configuration, agent instructions, skills or hook
 
 ## Before writing code
 
-- Check for existing edits. Read the instructions for every affected project, including nested projects outside the starting directory. Apply each profile's relevant wizard checks from design through review.
+- Check for existing edits. Read the instructions for every affected project, including nested projects outside the starting directory.
 - Read the specification, the closest comparable feature and its tests. Verify new designs, unfamiliar patterns and version-sensitive choices against primary documentation or a proven implementation.
 - Define the outcome and reject designs that fail required cases. Consider invalid input, retries, concurrent changes and partial failure where relevant. Stay within scope.
 - Resolve ambiguity from the project first. Make low-risk, reversible decisions independently. If an unresolved choice materially affects behavior, scope, compatibility or architecture, ask a focused question with a recommendation before implementing that part.
@@ -44,7 +48,9 @@ Design for the developer who inherits your work. A new graduate who knows the la
 
 ## Validate before completing
 
-For changes to code, configuration or agent behavior, the primary agent runs the `validate-implementation` skill on the complete change after the last commit. Include uncommitted work from this task and exclude unrelated edits. The primary agent must request a fresh independent `reviewer` subagent, using a stronger available model when possible. Workers return their evidence to the primary agent. Reviewers never delegate.
+For changes to code, configuration or agent behavior, the primary agent validates the complete change after the last commit. Include uncommitted work from this task and exclude unrelated edits. Workers return their evidence to the primary agent.
+
+After self-review, the primary agent must spawn a fresh independent `reviewer` subagent with the request, starting revision, scope and check results. Use a stronger available model when possible. If the profile or its model is unavailable, use a fresh default agent with the reasoning effort and instructions from `.codex/agents/reviewer.toml`. Start its prompt with the exact first line `Independent final review`. Reviewers never delegate.
 
 - Review structure, implementation, existing tests and new or modified tests in order. Fix confirmed issues, rerun affected checks and repeat independent review of the final revision.
 - Run applicable builds, formatting checks, static analysis, type checks and tests. For new projects, enforce recommended analysis rules repository-wide and in CI. Flag missing checks separately in existing projects.

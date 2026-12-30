@@ -23,7 +23,7 @@ Read the linked document for the requested outcome. Resolve all links relative t
 
 Choose by desired result. “Why is this slow?” is an investigation. “Reduce latency” is performance work. Separate mixed requests when they require different evidence. Clarify a material ambiguity before committing to the wrong behavior.
 
-Read the engineering defaults and each affected project's instructions, including nested profiles, before making decisions. Apply each named wizard only to its relevant code. Report missing guidance. Use [investigate](../investigate/SKILL.md) for discovery across flows. Preserve approval boundaries when delegating. Resolve questions and approvals through the primary agent.
+Read the engineering defaults and each affected project's instructions, including nested profiles, before making decisions. For each relevant wizard named by a profile, read `../<wizard-name>/SKILL.md` relative to this file and apply its checks to the corresponding code. Report missing guidance. Use [investigate](../investigate/SKILL.md) for discovery across flows. Preserve approval boundaries when delegating. Resolve questions and approvals through the primary agent.
 
 ## Reasoning effort
 

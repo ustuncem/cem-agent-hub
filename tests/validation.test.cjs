@@ -120,10 +120,13 @@ test('pre-existing edits are not a task, but changing the same dirty file is', t
 
 test('a clean tree after a commit still needs a review and later commits invalidate it', t => {
   const { git, edit, send, finish, blocked } = project(t);
-  send('UserPromptSubmit');
+  assert.deepEqual(send('UserPromptSubmit', { prompt: 'Fix the bug' }), {});
   edit('first');
   git('commit', '-qam', 'first');
-  blocked();
+  const stop = send('Stop');
+  assert.equal(stop.decision, 'block');
+  assert.match(stop.reason, /independent reviewer/);
+  assert.doesNotMatch(stop.reason, /validate-implementation|\$develop/);
   send('SubagentStart', reviewer);
   finish(approval);
   assert.deepEqual(send('Stop'), {});

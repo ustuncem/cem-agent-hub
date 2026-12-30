@@ -69,7 +69,9 @@ Both commands check for conflicts before writing. Repeating `init` with the same
 
 ## Start with a goal
 
-To challenge a plan before building it, try `$grill-me Stress-test my account invitation design.` The [interview](skills/grill-me/SKILL.md) groups independent questions into rounds, recommends an answer for each and waits for your decisions. It ends with a summary for you to confirm. Every profile includes this standalone adaptation of Matt Pocock's [MIT-licensed interview](skills/grill-me/LICENSE.md). Invoke it explicitly when you want a session.
+You choose when a hub skill starts. `Fix duplicate invoices on retries.` uses the standing project instructions and review checks. Add `$develop` to request the bug fix workflow. That one request covers its documented supporting skills and relevant wizards for the task. You can also ask for any installed skill directly.
+
+To challenge a plan before building it, try `$grill-me Stress-test my account invitation design.` The [interview](skills/grill-me/SKILL.md) groups independent questions into rounds, recommends an answer for each and waits for your decisions. It ends with a summary for you to confirm. Every profile includes this standalone adaptation of Matt Pocock's [MIT-licensed interview](skills/grill-me/LICENSE.md).
 
 To decide what to keep or rebuild, try [`$deslop`](skills/deslop/SKILL.md) with a specific target. `$deslop Assess the auth feature.` scores auth alone, even when it shares code with other features. For a repository-wide score, ask for `$deslop Assess the entire repository.` Both examples stop after the assessment.
 
@@ -77,7 +79,7 @@ For a cleanup, try `$deslop Help me improve auth.` The agent checks whether a ne
 
 Start `$deslop` with GPT-6.3 Astra at `high` to evaluate the findings directly. Two GPT-6.2 Sol agents work independently in parallel at `medium`. One predicts where the rule belongs and the other traces what the code does. Astra checks important disagreements and decides the score and recommendation. These settings apply only to the assessment.
 
-Use [`$develop`](skills/develop/SKILL.md) as the entry point for work across projects. In a checkout without installed skills, ask the agent to read `skills/develop/SKILL.md` directly.
+Use [`$develop`](skills/develop/SKILL.md) when you want Codex to choose a flow and coordinate the work. In a checkout without installed skills, ask the agent to follow `skills/develop/SKILL.md` directly.
 
 | Request | Flow |
 | --- | --- |
@@ -97,7 +99,7 @@ For complex investigations, [research](skills/research/SKILL.md) delegates local
 
 ## Flows, skills and wizards
 
-When adding guidance, give each rule one home. Keep standing rules such as making atomic commits in `AGENTS.md` so every flow inherits them.
+When adding guidance, give each rule one home. Keep standing rules such as making atomic commits in `AGENTS.md` so every flow inherits them. For each new skill, set `policy.allow_implicit_invocation` to `false` in its [agents/openai.yaml](skills/develop/agents/openai.yaml).
 
 | Where it belongs | Responsibility | Example |
 | --- | --- | --- |
@@ -145,11 +147,11 @@ For other conflicts, compare the source and destination before proceeding. If yo
 
 ## Project profiles and wizards
 
-The [.NET profile](instructions/dotnet/AGENTS.md) selects [`dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for design, implementation, debugging and review. The wizard checks the project's SDK, targets, analyzers, formatting and test execution. It combines [C#](vendor/aaronontheweb/csharp-coding-standards/SKILL.md), [ASP.NET Core](vendor/openai/aspnet-core/SKILL.md) and [EF Core](vendor/dotnet/optimizing-ef-core-queries/SKILL.md) guidance as needed.
+The [.NET profile](instructions/dotnet/AGENTS.md) includes [`$dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for design, implementation, debugging and review. Call it directly or use it through a requested workflow such as `$develop`. The wizard checks the project's SDK, targets, analyzers, formatting and test execution. It combines [C#](vendor/aaronontheweb/csharp-coding-standards/SKILL.md), [ASP.NET Core](vendor/openai/aspnet-core/SKILL.md) and [EF Core](vendor/dotnet/optimizing-ef-core-queries/SKILL.md) guidance as needed.
 
-To add a technology, start with an existing skill if it covers the checks you need. Keep the entry point in `skills/<technology>-wizard/SKILL.md` and declare when to use it in the relevant `instructions/<type>/AGENTS.md`. A profile can name several wizards. Agents apply each relevant wizard alongside the shared review process. The validation skill, reviewer and hooks stay unchanged.
+To add a technology, start with an existing skill if it covers the checks you need. Keep the entry point in `skills/<technology>-wizard/SKILL.md` and describe its scope in the relevant `instructions/<type>/AGENTS.md`. A profile can name several optional wizards. The installer uses those names to select the files to copy.
 
-The [Go](instructions/go/AGENTS.md) and [TypeScript](instructions/typescript/AGENTS.md) profiles select their respective wizards. [React](instructions/react/AGENTS.md) also applies TypeScript checks to typed code. [React Native](instructions/react-native/AGENTS.md) adds native platform checks alongside the applicable React and TypeScript checks.
+The [Go](instructions/go/AGENTS.md) and [TypeScript](instructions/typescript/AGENTS.md) profiles include their respective wizards. [React](instructions/react/AGENTS.md) includes both React and TypeScript wizards. [React Native](instructions/react-native/AGENTS.md) adds a wizard for native platform checks.
 
 The [TypeScript wizard](skills/typescript-wizard/SKILL.md) checks the project's compiler version, settings and verification commands. It uses [pstack](vendor/cursor/typescript-best-practices/SKILL.md) for type design and runtime validation.
 
@@ -167,7 +169,7 @@ The [weekly workflow](.github/workflows/vendor-updates.yml) checks the default b
 
 For ordinary documentation alone, Codex reviews the wording, links and examples. It skips builds, automated tests and independent review unless you ask for them. Changes to code, configuration, agent instructions, skills or hooks still require validation, including when they accompany a documentation edit.
 
-The [implementation review](skills/validate-implementation/SKILL.md) checks structure, code quality, existing tests and the value of changed tests. The structure assessment covers the architecture of the complete change, including problems that only appear when pieces come together. An [independent reviewer](.codex/agents/reviewer.toml) checks the final change and its evidence against each affected project's instructions. Its instructions require read-only work. It inherits the session's permissions.
+An [independent reviewer](.codex/agents/reviewer.toml) checks the final change and its evidence against each affected project's instructions, even when you use no skill. It assesses structure, code quality, existing tests and the value of changed tests. Its instructions require read-only work. It inherits the session's permissions. To use the detailed [validation checklist](skills/validate-implementation/SKILL.md), request `$validate-implementation` directly or run a workflow that includes it.
 
 ### Enable in local Codex
 
@@ -175,7 +177,7 @@ The [implementation review](skills/validate-implementation/SKILL.md) checks stru
 2. Review [the hook commands](.codex/hooks.json) and [their implementation](hooks/validation.cjs). In the Codex CLI, use `/hooks` to trust all four project hooks. Start a new conversation. Repeat the trust review when a hook definition changes.
 3. In the new conversation, confirm `$develop` is available. Try the read-only investigation example first. Check that the project hooks are trusted and the reviewer is available before your first change.
 
-This hub's [AGENTS.md](AGENTS.md) points directly to the canonical skills in this checkout. The independent final reviewer requests GPT-6.3 Astra with `xhigh` reasoning effort. The validation skill describes the fallback when named profiles or that model are unavailable.
+This hub's [AGENTS.md](AGENTS.md) describes how to use the canonical skills in this checkout. The independent final reviewer requests GPT-6.3 Astra with `xhigh` reasoning effort. The [engineering defaults](instructions/base/AGENTS.md#validate-before-completing) describe the fallback when named profiles or that model are unavailable.
 
 Run `npm test` from the hub to check flow links, wizard selection, installation and hook behavior in temporary repositories. The suite also runs `npx` offline against a freshly packed tarball. These checks run independently of your client's trust settings.
 
