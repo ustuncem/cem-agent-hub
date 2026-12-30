@@ -6,6 +6,7 @@ const { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync,
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { assertInstalledSkills } = require('./installed-skills.cjs');
 
 function fixture(t) {
   const home = mkdtempSync(path.join(tmpdir(), 'cem setup '));
@@ -40,15 +41,7 @@ test('user preview is read-only and installation includes flows and skills', t =
   assert.ok(!existsSync(path.join(home, '.agents')) && !existsSync(defaults));
   install('user');
   assert.equal(read(defaults), source('instructions/base/AGENTS.md'));
-  for (const file of ['business-analyst/SKILL.md', 'business-analyst/publishing.md',
-    'business-analyst/agents/openai.yaml', 'debug/SKILL.md', 'debug/agents/openai.yaml', 'verify/SKILL.md',
-    'deslop/SKILL.md', 'develop/SKILL.md', 'develop/agents/openai.yaml',
-    'develop/flows/bug-fix.md', 'develop/flows/feature.md',
-    'grill-me/SKILL.md', 'grill-me/agents/openai.yaml', 'grill-me/LICENSE.md',
-    'validate-implementation/SKILL.md', 'dotnet-wizard/SKILL.md',
-    'typescript-wizard/SKILL.md']) {
-    assert.equal(read(path.join(skills, file)), source('skills/' + file));
-  }
+  assertInstalledSkills(skills);
   assert.match(install('user'), /Already up to date/);
 });
 
@@ -87,9 +80,6 @@ test('installed wizards reach pinned sources, companion files and licenses offli
     const directory = path.join(agents, 'skills', wizard);
     const text = read(path.join(directory, 'SKILL.md'));
     for (const ref of references) assert.ok(text.includes(`](../../vendor/${ref}/SKILL.md)`), ref);
-    for (const [, link] of text.matchAll(/\]\((\.\.\/\.\.\/vendor\/[^)]+)\)/g)) {
-      assert.ok(existsSync(path.resolve(directory, link)), link);
-    }
   }
   const { sources, vendor, verifiedFiles } = require('../scripts/vendor.cjs');
   const installed = path.join(agents, 'vendor');

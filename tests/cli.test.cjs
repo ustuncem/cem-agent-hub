@@ -6,6 +6,7 @@ const { tmpdir } = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { sources, verifiedFiles } = require('../scripts/vendor.cjs');
+const { assertInstalledSkills } = require('./installed-skills.cjs');
 
 const hub = path.resolve(__dirname, '..');
 const read = file => readFileSync(file, 'utf8');
@@ -40,27 +41,8 @@ function fixture(t) {
 function checkAssets(root, wizards, owners) {
   const skills = path.join(root, '.agents/skills');
   const vendor = path.join(root, '.agents/vendor');
-  for (const file of ['business-analyst/SKILL.md', 'business-analyst/publishing.md',
-    'debug/SKILL.md', 'verify/SKILL.md', 'deslop/SKILL.md',
-    'develop/flows/bug-fix.md', 'develop/flows/feature.md', 'grill-me/SKILL.md',
-    'grill-me/agents/openai.yaml', 'grill-me/LICENSE.md']) {
-    assert.equal(read(path.join(skills, file)), read(path.join(hub, 'skills', file)));
-  }
-  for (const name of readdirSync(skills)) {
-    if (!existsSync(path.join(skills, name, 'SKILL.md'))) continue;
-    const policy = read(path.join(skills, name, 'agents/openai.yaml'));
-    assert.match(policy, /^policy:\r?\n  allow_implicit_invocation: false\r?$/m, name);
-  }
+  assertInstalledSkills(skills, wizards);
   assert.ok(!existsSync(path.join(skills, 'grilling')));
-  assert.ok(existsSync(path.join(skills, 'validate-implementation/SKILL.md')));
-  assert.deepEqual(readdirSync(skills).filter(name => name.endsWith('-wizard')).sort(),
-    wizards.map(name => name + '-wizard').sort());
-  for (const name of wizards) {
-    const directory = path.join(skills, name + '-wizard');
-    for (const [, link] of read(path.join(directory, 'SKILL.md')).matchAll(/\]\((\.\.\/\.\.\/vendor\/[^)]+)\)/g)) {
-      assert.ok(existsSync(path.resolve(directory, link)), link);
-    }
-  }
   if (!owners.length) return assert.ok(!existsSync(vendor));
   assert.deepEqual(readdirSync(vendor).filter(name => !name.includes('.')).sort(), owners);
   const entries = sources(vendor);
