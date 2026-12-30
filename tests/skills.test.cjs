@@ -28,6 +28,16 @@ test('develop routes each piece through coverage selection before implementation
   assert.ok(coverage >= 0 && coverage < implementation, 'Choose coverage before assigning the piece');
 });
 
+test('bug fixes link to debug before delivery and read-only investigations skip it', () => {
+  const flows = path.join(skills, 'develop/flows');
+  const experiment = '](../../debug/SKILL.md)';
+  const fix = read(path.join(flows, 'bug-fix.md'));
+  const debug = fix.indexOf(experiment);
+  const delivery = fix.indexOf('](../SKILL.md#deliver-each-change)');
+  assert.ok(debug >= 0 && debug < delivery, 'Diagnose before delivering a correction');
+  assert.ok(!read(path.join(flows, 'investigation.md')).includes(experiment));
+});
+
 test('deslop links to the develop workflow for implementation', () => {
   const deslop = read(path.join(skills, 'deslop/SKILL.md'));
   assert.ok(deslop.includes('](../develop/SKILL.md)'));

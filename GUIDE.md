@@ -97,7 +97,15 @@ Start `$develop` at `xhigh` to let the supervisor make design and coverage decis
 
 For complex investigations, [research](skills/research/SKILL.md) delegates local and web questions as needed. For example, one researcher can trace how an order is saved while another checks the documented concurrency guarantees for the project's database provider. The supervisor reconciles the evidence before deciding how to proceed. Routine lookups stay local to the supervisor.
 
-## Project debugging tools
+## Debug a failure
+
+Use `$develop Fix duplicate invoices on retries.` for the whole [bug-fix flow](skills/develop/flows/bug-fix.md). The supervisor reproduces the problem, ranks explanations and keeps a short record of what each experiment ruled out. A fresh investigator tests each runtime hypothesis and returns evidence and code locations. Raw logs stay out of the main conversation. Experiments sharing a sandbox run one at a time.
+
+To test just one explanation, try `$debug Check whether retrying checkout sends two requests for the same order.` The [debug skill](skills/debug/SKILL.md) can use temporary probes within the permitted scope, removes them and returns its findings without applying a fix. For a read-only diagnosis, use `$develop Why does retrying checkout create two invoices?`
+
+For a fix, the supervisor checks that the evidence explains the failure, stabilizes the affected path and plans any broader correction in stages. It keeps a regression case and replays both the retry and a normal checkout end to end.
+
+### Project debugging tools
 
 Give the agent enough information to reproduce a problem and check the result. The [verification skill](skills/verify/SKILL.md#prepare-the-environment) follows the project's `AGENTS.md` first. If the CLI manages that file, put local details in an optional `DEBUGGING.md` at the affected project's root. For a project installed with `--path services/identity`, use `services/identity/DEBUGGING.md`. The hub leaves that file under your control during updates.
 

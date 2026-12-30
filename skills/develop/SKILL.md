@@ -31,7 +31,8 @@ Choose effort by responsibility across all flows, including read-only investigat
 
 | Responsibility | Reasoning effort |
 | --- | --- |
-| Investigate requirements, diagnose failures and verify integrated behavior | `high` |
+| Investigate requirements, diagnose failures, run experiments and verify integrated behavior | `high` |
+| Generate, rank and reassess hypotheses and confirm the cause in the bug-fix flow | `xhigh` |
 | Assess impact, design architecture and contracts, decompose or replan work | `xhigh` |
 | Decide whether to generalize code or migrate callers, subject to user approval | `xhigh` |
 | Decide whether a test is needed and what it should cover | `xhigh` |

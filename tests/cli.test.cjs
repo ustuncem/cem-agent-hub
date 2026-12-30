@@ -41,7 +41,7 @@ function checkAssets(root, wizards, owners) {
   const skills = path.join(root, '.agents/skills');
   const vendor = path.join(root, '.agents/vendor');
   for (const file of ['debug/SKILL.md', 'verify/SKILL.md', 'deslop/SKILL.md',
-    'develop/flows/feature.md', 'grill-me/SKILL.md',
+    'develop/flows/bug-fix.md', 'develop/flows/feature.md', 'grill-me/SKILL.md',
     'grill-me/agents/openai.yaml', 'grill-me/LICENSE.md']) {
     assert.equal(read(path.join(skills, file)), read(path.join(hub, 'skills', file)));
   }
