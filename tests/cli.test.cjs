@@ -93,6 +93,54 @@ for (const [profile, wizards, owners] of [
   });
 }
 
+test('issue tracking defaults to GitHub and stays editable across init and update', t => {
+  const { root, install, run } = fixture(t);
+  const file = path.join(root, '.codex/issue-tracking.json');
+  assert.match(install('init', 'go', '--dry-run'), /Would create .*issue-tracking\.json/);
+  assert.ok(!existsSync(file));
+  install('init', 'go');
+  assert.deepEqual(JSON.parse(read(file)), { tracker: 'github' });
+  assert.ok(!Object.hasOwn(JSON.parse(read(path.join(root, state))).files, '.codex/issue-tracking.json'));
+  const edited = JSON.stringify({ tracker: 'markdown', destination: 'docs/issues' });
+  writeFileSync(file, edited);
+  assert.match(install('init', 'go'), /Already up to date/);
+  assert.match(install('update'), /Already up to date/);
+  assert.equal(run('update', '--tracker', 'github').status, 1);
+  assert.equal(read(file), edited);
+});
+
+test('issue tracking belongs to one worktree even with global skills and multiple profiles', t => {
+  const { root, home, install, run, project } = fixture(t);
+  for (const dir of ['api', 'web']) mkdirSync(path.join(root, dir));
+  const args = ['init', 'go', '--global', '--path', 'api', '--tracker', 'jira', '--destination', 'OPS'];
+  install(...args);
+  assert.match(install(...args), /Already up to date/);
+  const web = ['init', 'go', '--global', '--path', 'web'];
+  assert.match(run(...web, '--tracker', 'slack').stderr, /issue-tracking\.json/);
+  assert.match(run(...web, '--destination', 'OTHER').stderr, /issue-tracking\.json/);
+  assert.ok(!existsSync(path.join(root, 'web/AGENTS.md')));
+  install(...web);
+  const second = project('second');
+  second.install('init', 'go', '--global', '--tracker', 'slack', '--destination', '#orders');
+  const settings = dir => JSON.parse(read(path.join(dir, '.codex/issue-tracking.json')));
+  assert.deepEqual(settings(root), { tracker: 'jira', destination: 'OPS' });
+  assert.deepEqual(settings(second.root), { tracker: 'slack', destination: '#orders' });
+  assert.ok(!read(path.join(home, '.agents/cem-agent-hub.json')).includes('OPS'));
+});
+
+test('issue tracking rejects invalid options and redirected settings before installation', t => {
+  const { root, home, run } = fixture(t);
+  for (const options of [['--tracker', 'unknown'], ['--destination', '  '],
+    ['--tracker', 'slack', '--tracker', 'github'], ['--destination', 'A', '--destination', 'B']]) {
+    assert.equal(run('init', 'go', ...options).status, 1);
+  }
+  assert.deepEqual(readdirSync(root), ['.git']);
+  symlinkSync(home, path.join(root, '.codex'), process.platform === 'win32' ? 'junction' : 'dir');
+  assert.match(run('init', 'go').stderr, /Expected a directory/);
+  assert.deepEqual(readdirSync(home), []);
+  assert.ok(!existsSync(path.join(root, 'AGENTS.md')));
+});
+
 test('global setup shares the union of selected profiles while each project keeps its own review files', t => {
   const { root, home, codex, install, project } = fixture(t);
   install('init', 'dotnet', '--global');

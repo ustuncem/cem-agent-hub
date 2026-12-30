@@ -30,8 +30,22 @@ Review the generated files, [enable the hooks](#enable-in-local-codex) and commi
 | `.agents/vendor/` | Pinned sources, licenses and supporting files for those wizards, when needed |
 | `.codex/agents/reviewer.toml`, `.codex/hooks.json`, `hooks/` | Independent reviewer and validation hooks |
 | `.codex/cem-agent-hub.json` | Installed version, scope, profile and file checksums for updates |
+| `.codex/issue-tracking.json` | Editable issue tracker and optional destination for this Git worktree |
 
 For example, `react-native` also installs the React and TypeScript wizards and their Cursor references. The Go profile needs no vendor files. The package bundles all profiles so installation can verify and copy the selected references offline.
+
+### Choose where to track issues
+
+On the first interactive `init` or manual `setup.cjs project`, pick a tracker and optionally enter a destination. Press Enter to use GitHub Issues with GitHub Projects. You can also choose `jira`, `linear`, `slack`, `markdown` or `other`. Supply a project identifier, channel, repository-relative Markdown folder or the name and target of another service. Keep credentials in the integration.
+
+To skip the prompts, pass the settings at setup time. For example, run
+
+```sh
+npx cem-agent-hub init go --tracker jira --destination OPS
+node setup.cjs project go ../orders --tracker markdown --destination docs/issues
+```
+
+Non-interactive setup defaults to `github`. Previews and updates never prompt. Setup only saves the preference. It makes no tracker requests. All directories in a worktree share `.codex/issue-tracking.json`, even with `--global`. Edit this file to change the choice. Repeating setup preserves it and rejects conflicting options. For an older installation, rerun the original `init` or manual project setup to add the file.
 
 ### Install in a multi-project repository
 

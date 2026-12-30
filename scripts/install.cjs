@@ -118,7 +118,7 @@ function write({ file, before, data }) {
   }
 }
 
-function install(root, { profile, directory, global, dryRun }) {
+function install(root, { profile, directory, global, dryRun, tracking }) {
   const manifest = path.join(root, '.codex/cem-agent-hub.json');
   const scope = global ? 'global' : 'local';
   const previous = load(manifest, scope);
@@ -142,6 +142,7 @@ function install(root, { profile, directory, global, dryRun }) {
     for (const [name, data] of skillFiles(selected)) files.set(name, data);
   }
   changes.push(...plan(root, scope, selection, files, manifest, previous));
+  if (tracking) changes.unshift(tracking);
   for (const change of changes) {
     if (!dryRun) write(change);
     const action = change.data === undefined ? ['Would remove', 'Removed']

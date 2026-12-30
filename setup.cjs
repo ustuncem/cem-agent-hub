@@ -1,10 +1,11 @@
 const { execFileSync } = require('node:child_process');
 const { constants, copyFileSync, lstatSync, mkdirSync, readFileSync, readdirSync,
-  realpathSync } = require('node:fs');
+  realpathSync, writeFileSync } = require('node:fs');
 const { homedir } = require('node:os');
 const path = require('node:path');
 const { parseArgs } = require('node:util');
 const { isSkillMetadata } = require('./scripts/profiles.cjs');
+const { trackingOptions, planTracking } = require('./scripts/issue-tracking.cjs');
 const { vendor, sources, verifiedFiles } = require('./scripts/vendor.cjs');
 
 function instructions(plan, directory, profile, keep) {
@@ -66,6 +67,7 @@ function projectFiles(plan, profile, directory, keep) {
     '.codex/agents/reviewer.toml', '.codex/hooks.json']) {
     plan.set(path.join(root, name), path.join(__dirname, name));
   }
+  return root;
 }
 
 function missing(target, source) {
@@ -83,22 +85,32 @@ function missing(target, source) {
   return false;
 }
 
-function setup() {
+async function setup() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { 'dry-run': { type: 'boolean' }, 'keep-instructions': { type: 'boolean' } },
+    options: { ...trackingOptions, 'dry-run': { type: 'boolean' }, 'keep-instructions': { type: 'boolean' } },
   });
   const [scope, profile, directory] = positionals;
   const plan = new Map();
   const keep = values['keep-instructions'];
-  if (scope === 'user' && positionals.length === 1) userFiles(plan, keep);
-  else if (scope === 'project' && positionals.length === 3 && directory) {
-    projectFiles(plan, profile, directory, keep);
+  let root;
+  if (scope === 'user' && positionals.length === 1 && !values.tracker && !values.destination) {
+    userFiles(plan, keep);
+  } else if (scope === 'project' && positionals.length === 3 && directory) {
+    root = projectFiles(plan, profile, directory, keep);
   } else {
-    throw new Error('Usage: node setup.cjs (user | project <profile> <directory>) [--dry-run] [--keep-instructions]');
+    throw new Error('Usage: node setup.cjs (user | project <profile> <directory> [--tracker <name>] [--destination <target>]) [--dry-run] [--keep-instructions]');
   }
 
   const additions = [...plan].filter(([target, source]) => missing(target, source));
+  const tracking = root && await planTracking(root, values);
+  if (tracking) {
+    if (!values['dry-run']) {
+      mkdirSync(path.dirname(tracking.file), { recursive: true });
+      writeFileSync(tracking.file, tracking.data, { flag: 'wx' });
+    }
+    console.log((values['dry-run'] ? 'Would create ' : 'Created ') + tracking.file);
+  }
   for (const [target, source] of additions) {
     if (values['dry-run']) {
       console.log('Would create ' + target);
@@ -108,12 +120,10 @@ function setup() {
     copyFileSync(source, target, constants.COPYFILE_EXCL);
     console.log('Created ' + target);
   }
-  if (!additions.length) console.log('Already up to date.');
+  if (!additions.length && !tracking) console.log('Already up to date.');
 }
 
-try {
-  setup();
-} catch (error) {
+setup().catch(error => {
   console.error(error.message);
   process.exitCode = 1;
-}
+});

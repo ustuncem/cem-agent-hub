@@ -17,6 +17,7 @@
     "GUIDE.md",
     "cli.cjs",
     "scripts/install.cjs",
+    "scripts/issue-tracking.cjs",
     "scripts/profiles.cjs",
     "scripts/projects.cjs",
     "scripts/vendor.cjs",

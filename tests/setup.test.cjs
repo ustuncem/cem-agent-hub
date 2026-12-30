@@ -144,6 +144,22 @@ test('a retry fills missing files without replacing local skill edits', t => {
   assert.equal(read(wizard), source('skills/dotnet-wizard/SKILL.md'));
 });
 
+test('manual issue tracking setup shares the Git root and preserves the first choice', t => {
+  const { root, setup, install } = fixture(t);
+  const api = path.join(root, 'api');
+  mkdirSync(api);
+  const file = path.join(root, '.codex/issue-tracking.json');
+  const args = ['project', 'go', api, '--tracker', 'linear', '--destination', 'Orders team'];
+  assert.equal(setup('user', '--tracker', 'github').status, 1);
+  assert.match(install(...args, '--dry-run'), /Would create .*issue-tracking\.json/);
+  assert.ok(!existsSync(file));
+  install(...args);
+  assert.match(install('project', 'go', api), /Already up to date/);
+  assert.equal(setup('project', 'go', root, '--tracker', 'other').status, 1);
+  assert.ok(!existsSync(path.join(root, 'AGENTS.md')));
+  assert.deepEqual(JSON.parse(read(file)), { tracker: 'linear', destination: 'Orders team' });
+});
+
 test('nested profiles share one working review hook at the Git root', t => {
   const { root, install } = fixture(t);
   const backend = path.join(root, 'backend');
