@@ -11,8 +11,8 @@ Use Git, Node.js 22 or newer and npm. Run the CLI at the root of the target Git 
 To try a build before publication, run `npm pack` in the hub checkout. From the target repository, pass the resulting tarball to `npx`. Use the actual path and filename printed by npm.
 
 ```sh
-npx ../cem-agent-hub/cem-agent-hub-0.3.0.tgz init dotnet --dry-run
-npx ../cem-agent-hub/cem-agent-hub-0.3.0.tgz init dotnet
+npx ../cem-agent-hub/cem-agent-hub-0.4.0.tgz init dotnet --dry-run
+npx ../cem-agent-hub/cem-agent-hub-0.4.0.tgz init dotnet
 ```
 
 Once published, use the package name directly. For an ASP.NET project, run
