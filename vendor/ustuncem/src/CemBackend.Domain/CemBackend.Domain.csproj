@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../CemBackend.SharedKernel/CemBackend.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

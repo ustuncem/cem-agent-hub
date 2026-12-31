@@ -6,6 +6,7 @@ const path = require('node:path');
 const { version } = require('../package.json');
 const { defaults, projectFiles, skillFiles, isSkillMetadata } = require('./profiles.cjs');
 const { validSelection, selectProjects } = require('./projects.cjs');
+const { backendFile } = require('./vendor.cjs');
 
 function current(file) {
   for (let dir = path.dirname(file); dir !== path.dirname(dir); dir = path.dirname(dir)) {
@@ -38,6 +39,8 @@ function load(file, scope) {
 // Only retired assets need paths from a potentially checked-in installation record.
 function assetPath(name) {
   if (name === '.agents/vendor/versions.json' || name === '.agents/vendor/.gitattributes') return true;
+  const template = '.agents/vendor/ustuncem/';
+  if (name.startsWith(template)) return backendFile(name.slice(template.length));
   const [agents, kind, ...parts] = name.split('/');
   if (agents !== '.agents' || parts.length < 2 ||
       !parts.every(part => /^[\w-][\w.-]*$/.test(part) && !part.endsWith('.'))) return false;

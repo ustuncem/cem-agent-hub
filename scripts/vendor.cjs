@@ -3,6 +3,14 @@ const { lstatSync, readFileSync, readdirSync } = require('node:fs');
 const path = require('node:path');
 
 const vendor = path.resolve(__dirname, '../vendor');
+const backend = 'ustuncem/cem-dotnet-backend';
+
+// Only this reviewed first-party template ships buildable sources.
+function backendFile(name) {
+  return ['.gitattributes', '.github/workflows/verify.yml', '.template.config/template.json',
+    'template-ignore.txt', 'CemBackend.slnx', 'Directory.Build.props', 'LICENSE', 'README.md'].includes(name) ||
+    /^(src|tests)\/(?:[\w-][\w.-]*\/)+[\w-][\w.-]*\.(cs|csproj)$/.test(name);
+}
 
 function sources(directory) {
   if (!lstatSync(directory).isDirectory()) throw new Error('Expected a directory at ' + directory);
@@ -11,9 +19,11 @@ function sources(directory) {
   const owners = new Set();
   for (const { repo, commit, root, include, license } of entries) {
     const owner = repo.split('/')[0].toLowerCase();
+    const prefix = repo === backend ? [] : [root];
     if (!/^[\w-]+\/[\w.-]+$/.test(repo) || owners.has(owner) ||
         !/^[0-9a-f]{40}$/.test(commit) || !Array.isArray(include) || !include.length ||
-        [root, ...include, license].some(file =>
+        (repo === backend && root !== '.') ||
+        [...prefix, ...include, license].some(file =>
           !file.split('/').every(part => /^(?!\.{1,2}$)[\w.-]+$/.test(part)))) {
       throw new Error('Invalid or duplicate vendor source: ' + repo);
     }
@@ -48,4 +58,4 @@ function verifiedFiles(directory, source) {
   return files;
 }
 
-module.exports = { vendor, sources, snapshot, verifiedFiles };
+module.exports = { vendor, sources, snapshot, verifiedFiles, backend, backendFile };

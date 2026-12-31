@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Cem Üstün",
+  "classifications": [
+    "Web",
+    "API",
+    "PostgreSQL"
+  ],
+  "identity": "Ustuncem.Dotnet.Backend",
+  "name": "Cem .NET Backend",
+  "shortName": "cem-backend",
+  "sourceName": "CemBackend",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "sources": [
+    {
+      "include": [
+        "src/**/*",
+        "tests/**/*",
+        "*.slnx",
+        "Directory.Build.props",
+        ".github/workflows/verify.yml",
+        ".gitattributes",
+        ".gitignore",
+        "template-ignore.txt",
+        "README.md",
+        "LICENSE"
+      ],
+      "rename": {
+        "template-ignore.txt": ".gitignore"
+      },
+      "exclude": [
+        "**/bin/**",
+        "**/obj/**",
+        "**/TestResults/**",
+        "**/*.user",
+        "**/appsettings.Local.json"
+      ]
+    }
+  ]
+}

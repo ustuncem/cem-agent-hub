@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../CemBackend.Application/CemBackend.Application.csproj" />
+    <ProjectReference Include="../CemBackend.Infrastructure/CemBackend.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

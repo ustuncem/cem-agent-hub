@@ -48,10 +48,18 @@ function checkAssets(root, wizards, owners) {
   const entries = sources(vendor);
   assert.deepEqual(entries.map(entry => entry.repo.split('/')[0]).sort(), owners);
   for (const entry of entries) verifiedFiles(path.join(vendor, entry.repo.split('/')[0]), entry);
+  if (wizards.includes('dotnet')) {
+    const backend = path.join(vendor, 'ustuncem');
+    assert.equal(JSON.parse(read(path.join(backend, '.template.config/template.json'))).shortName, 'cem-backend');
+    for (const file of ['CemBackend.slnx', 'template-ignore.txt', '.github/workflows/verify.yml',
+      'tests/CemBackend.Tests/Architecture/MessagingTests.cs', 'src/CemBackend.Api/Program.cs']) {
+      assert.ok(existsSync(path.join(backend, file)), file);
+    }
+  }
 }
 
 for (const [profile, wizards, owners] of [
-  ['dotnet', ['dotnet'], ['aaronontheweb', 'dotnet', 'openai']],
+  ['dotnet', ['dotnet'], ['aaronontheweb', 'dotnet', 'openai', 'ustuncem']],
   ['go', ['go'], []],
   ['typescript', ['typescript'], ['cursor']],
   ['react', ['react', 'typescript'], ['cursor']],
@@ -148,11 +156,11 @@ test('issue tracking rejects invalid options and redirected settings before inst
 test('global setup shares the union of selected profiles while each project keeps its own review files', t => {
   const { root, home, codex, install, project } = fixture(t);
   install('init', 'dotnet', '--global');
-  checkAssets(home, ['dotnet'], ['aaronontheweb', 'dotnet', 'openai']);
+  checkAssets(home, ['dotnet'], ['aaronontheweb', 'dotnet', 'openai', 'ustuncem']);
   assert.equal(read(path.join(codex, 'AGENTS.md')), read(path.join(hub, 'instructions/base/AGENTS.md')));
   const frontend = project('frontend');
   frontend.install('init', 'react', '--global');
-  checkAssets(home, ['dotnet', 'react', 'typescript'], ['aaronontheweb', 'cursor', 'dotnet', 'openai']);
+  checkAssets(home, ['dotnet', 'react', 'typescript'], ['aaronontheweb', 'cursor', 'dotnet', 'openai', 'ustuncem']);
   for (const [repo, name] of [[root, 'dotnet'], [frontend.root, 'react']]) {
     assert.ok(!existsSync(path.join(repo, '.agents')));
     assert.equal(read(path.join(repo, 'AGENTS.md')), read(path.join(hub, 'instructions', name, 'AGENTS.md')));
@@ -180,7 +188,7 @@ test('--path installs separate instructions and updates all projects from the Gi
   assert.equal(run('init', 'go', '--path', api).status, 1);
   assert.equal(run('init', 'dotnet').status, 1);
   assert.equal(read(path.join(root, state)), record);
-  checkAssets(root, ['dotnet', 'go'], ['aaronontheweb', 'dotnet', 'openai']);
+  checkAssets(root, ['dotnet', 'go'], ['aaronontheweb', 'dotnet', 'openai', 'ustuncem']);
   assert.deepEqual(readdirSync(home), []);
   assert.ok(existsSync(path.join(root, '.codex/hooks.json')));
   assert.ok(existsSync(path.join(root, '.codex/agents/reviewer.toml')));
@@ -418,7 +426,7 @@ test('the npm tarball runs offline with npx outside the hub checkout', t => {
   renameSync(path.join(directory, packed.filename), path.join(root, 'hub.tgz'));
   const options = { cwd: root, env, encoding: 'utf8' };
   execSync('npx --yes ./hub.tgz init dotnet', options);
-  checkAssets(root, ['dotnet'], ['aaronontheweb', 'dotnet', 'openai']);
+  checkAssets(root, ['dotnet'], ['aaronontheweb', 'dotnet', 'openai', 'ustuncem']);
   assert.match(execSync('npx --yes ./hub.tgz update', options), /Already up to date/);
 
   const multi = project('services').root;
@@ -428,6 +436,6 @@ test('the npm tarball runs offline with npx outside the hub checkout', t => {
   const services = { cwd: multi, env, encoding: 'utf8' };
   execSync('npx --yes ./hub.tgz init dotnet --path identity', services);
   execSync('npx --yes ./hub.tgz init go --path business', services);
-  checkAssets(multi, ['dotnet', 'go'], ['aaronontheweb', 'dotnet', 'openai']);
+  checkAssets(multi, ['dotnet', 'go'], ['aaronontheweb', 'dotnet', 'openai', 'ustuncem']);
   assert.match(execSync('npx --yes ./hub.tgz update', services), /Already up to date/);
 });

@@ -9,7 +9,7 @@ Keep the change compatible with every project that consumes it. Use the same con
 
 ## Architecture reference
 
-For .NET backends, follow explicit decisions and established production conventions for each responsibility. Where those leave a gap, use the [offline backend architecture](references/backend-architecture.md) as the default before considering upstream examples. This includes the first use case in an otherwise populated solution. Skip the reference for unrelated libraries, tools and UI projects.
+For .NET backends, use the [offline backend architecture](references/backend-architecture.md) and the [pinned Cem .NET Backend solution](../../vendor/ustuncem/README.md). Follow explicit user decisions and approved project exceptions first. Use existing production conventions where compatible. When a precedent conflicts with the template, surface the conflict and resolve it before changing that responsibility. Skip the backend reference for unrelated libraries, tools and UI projects.
 
 For example, a health controller establishes a controller precedent. Test-only routes do not override it, and an empty Application assembly still needs a handler for the first business use case. Use the installed references offline and report any missing guidance.
 
