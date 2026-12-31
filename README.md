@@ -4,6 +4,8 @@ I wanted Codex to work the way I do. So I walked GPT through how I build softwar
 
 [Set up the hub](GUIDE.md) · [Read my engineering rules](instructions/base/AGENTS.md) · [Browse the skills](skills/)
 
+For .NET APIs, start with [Cem .NET Backend](https://github.com/ustuncem/cem-dotnet-backend). The [.NET profile](GUIDE.md#net-backends) bundles the solution and its architecture tests for offline use.
+
 ## 🧹 Why so many checks?
 
 I’m a bit of a control freak and an obsessive cleaner. “I’ll just clean this up before lunch” is how I end up missing lunch.

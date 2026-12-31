@@ -33,17 +33,22 @@ test('the .NET wizard links to its offline backend reference before the upstream
   assert.match(guide, /IEntityTypeConfiguration/);
 });
 
-test('the .NET wizard routes each registration concern to a local C# example', () => {
-  const directory = path.join(skills, 'dotnet-wizard');
-  const wizard = read(path.join(directory, 'SKILL.md'));
-  const examples = 'references/registration-examples.md';
-  const guide = read(path.join(directory, examples)).replaceAll('\r\n', '\n');
-  assert.doesNotMatch(guide, /https?:\/\//);
-  for (const heading of ['Automatic registration', 'Messaging', 'Validation', 'Persistence']) {
-    const anchor = heading.toLowerCase().replaceAll(' ', '-');
-    assert.ok(wizard.includes(`](${examples}#${anchor})`), heading);
-    const section = guide.split('## ' + heading + '\n').at(1)?.split('\n## ')[0];
-    assert.match(section ?? '', /^```csharp$/m, heading);
+test('the backend guide resolves each responsibility to the pinned implementation and tests', () => {
+  const directory = path.join(skills, 'dotnet-wizard/references');
+  const guide = read(path.join(directory, 'backend-architecture.md'));
+  const template = path.join(root, 'vendor/ustuncem');
+  const targets = new Set();
+  for (const [, link] of guide.matchAll(/\]\(([^)]+)\)/g)) {
+    const target = path.resolve(directory, link);
+    assert.ok(target.startsWith(template + path.sep), link);
+    assert.ok(read(target).trim(), link);
+    targets.add(path.basename(target));
+  }
+  for (const file of ['NotesController', 'ICommandHandler', 'DependencyInjection',
+    'CreateNoteCommandValidator', 'ValidationPipelineBehavior', 'CreateNoteCommandHandler',
+    'INoteRepository', 'GetNoteQueryHandler', 'ApplicationDbContext', 'ApiErrors',
+    'MessagingTests', 'DependencyTests', 'CreationTests', 'ApiTests']) {
+    assert.ok(targets.has(file + '.cs'), file);
   }
 });
 

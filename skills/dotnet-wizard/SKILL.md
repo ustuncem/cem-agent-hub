@@ -15,16 +15,9 @@ For example, a health controller establishes a controller precedent. Test-only r
 
 ## Discover backend conventions
 
-Before splitting work, trace one comparable production request from host startup through dispatch, validation, data access and the response. Follow registration extensions into their implementations. For a first feature, trace the proposed path against the offline examples. Check only affected concerns. Reuse the findings across assignments and review, revisiting them when their inputs change.
+Before splitting work, trace one comparable production request from host startup through dispatch, validation, data access and the response. Follow registration extensions into their implementations. Compare each affected responsibility with the [working example](references/backend-architecture.md#follow-a-request), including the first feature in a partially populated service.
 
-| Concern | Local evidence to check | Offline example |
-| --- | --- | --- |
-| HTTP, configuration and DI | Controller or route registration, binding, error translation, settings sections, options validation, assembly markers, service lifetimes and provider choices | [Automatic registration](references/registration-examples.md#automatic-registration) |
-| Messaging and events | Sender, command and query contracts, handlers, domain events, publisher and delivery timing | [Messaging](references/registration-examples.md#messaging) |
-| Validation | Validator visibility, scanned assemblies, behavior order, async rules and failure mapping | [Validation](references/registration-examples.md#validation) |
-| Persistence | Context and model discovery, configuration classes, repositories, unit of work, read projections and transaction scope | [Persistence](references/registration-examples.md#persistence) |
-
-In the design trace, cite local paths and symbols for established choices and the fallback section for each gap. State what is discovered automatically and which registrations need edits. Resolve consequential departures before implementation. During implementation and review, check the actual owners against the design. Use the real host to verify dispatch and failure paths. A successful build alone cannot prove registration.
+Keep one short design trace for the supervisor, implementers and reviewer. Identify the template symbol, project owner, check and any approved exception for each affected responsibility. Distinguish automatic discovery from explicit registrations. Resolve departures before implementation. During review, independently compare the actual code and test results with the template. Request changes for uncovered deviations. Run the real host and exercise failure paths.
 
 ## Establish the project constraints
 

@@ -195,7 +195,27 @@ For other conflicts, compare the source and destination before proceeding. If yo
 
 The [.NET profile](instructions/dotnet/AGENTS.md) includes [`$dotnet-wizard`](skills/dotnet-wizard/SKILL.md) for design, implementation, debugging and review. Call it directly or use it through a requested workflow such as `$develop`. The wizard checks the project's SDK, targets, analyzers, formatting and test execution. It combines [C#](vendor/aaronontheweb/csharp-coding-standards/SKILL.md), [ASP.NET Core](vendor/openai/aspnet-core/SKILL.md) and [EF Core](vendor/dotnet/optimizing-ef-core-queries/SKILL.md) guidance as needed.
 
-For a new .NET backend, the wizard includes an [offline architecture reference](skills/dotnet-wizard/references/backend-architecture.md). It travels with the profile and updates with the hub. Explicit decisions and established production patterns take precedence for the responsibilities they cover. For example, a service with a health controller and an empty Application project keeps controllers and uses the reference for its first command handler. A service with an established Minimal API keeps that model.
+### .NET backends
+
+Use [Cem .NET Backend](https://github.com/ustuncem/cem-dotnet-backend) to start a .NET 10 service with working command and query examples. The .NET profile installs a pinned [local copy](vendor/ustuncem/README.md) with the architecture tests, GitHub Actions workflow and MIT license. Setup leaves your application untouched.
+
+To create a separate solution from the installed profile, run these commands at the worktree root. For a global installation, substitute `~/.agents/vendor/ustuncem` in the first command.
+
+```sh
+dotnet new install ./.agents/vendor/ustuncem
+dotnet new cem-backend -n Inventory -o Inventory
+cd Inventory
+dotnet restore
+dotnet test
+```
+
+Generation works offline. Restore needs a populated NuGet cache or package source. Set `TEST_DATABASE` to a disposable PostgreSQL connection string for the database test. The template's CI supplies one. For a nested service, integrate the generated workflow into the repository's root CI and set the service working directory.
+
+The architecture tests check compiled dependencies, command registration, validation, controller dispatch and Dapper projections. They run in the generated solution. Hub installation and the review hook never run the vendored application.
+
+For existing services, follow the [backend guide](skills/dotnet-wizard/references/backend-architecture.md) for each affected responsibility. The wizard uses the template even when the project only has a health controller. It preserves explicit project decisions and asks before adopting a conflicting pattern or migrating callers. Review checks the implementation against the template and approved exceptions. Updating the hub refreshes the reference copy. Generated code belongs to your project.
+
+### Other profiles
 
 To add a technology, start with an existing skill if it covers the checks you need. Keep the entry point in `skills/<technology>-wizard/SKILL.md` and describe its scope in the relevant `instructions/<type>/AGENTS.md`. A profile can name several optional wizards. The installer uses those names to select the files to copy.
 
@@ -205,12 +225,12 @@ The [TypeScript wizard](skills/typescript-wizard/SKILL.md) checks the project's 
 
 ### Maintaining vendor references
 
-Keep project-specific checks and overrides in the wizard. The [manifest](vendor/versions.json) records each GitHub repository, commit, skill root, selected directories or companion files, license and snapshot checksum. Files under `vendor/<owner>/` are unmodified upstream copies. The [OpenAI skills repository](https://github.com/openai/skills) is deprecated, so check ASP.NET Core release guidance against the project's target.
+Keep project-specific checks and overrides in the wizard. The [manifest](vendor/versions.json) records each GitHub repository, commit, skill root, selected directories or companion files, license and snapshot checksum. Files under `vendor/<owner>/` preserve upstream bytes. npm omits `.gitignore`, so the backend snapshot stores it as `template-ignore.txt` and the template restores its name during generation. The [OpenAI skills repository](https://github.com/openai/skills) is deprecated, so check ASP.NET Core release guidance against the project's target.
 
 The [weekly workflow](.github/workflows/vendor-updates.yml) checks the default branch every Monday at 06:23 UTC and can also run manually. After tests pass, it opens or refreshes a single review PR for vendor changes. It never merges or updates installed copies. Reserve `automation/vendor-updates` for the workflow. Enable Actions and [allow GitHub Actions to create pull requests](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests) on the repository.
 
 - Run `node scripts/sync-vendor.cjs` to verify the pins against GitHub or rebuild missing owner directories. The sync refuses to replace locally edited snapshots.
-- Run `node scripts/sync-vendor.cjs --update` to propose changes from upstream default branches in your checkout. Only changes to selected files or licenses advance a pin. Inspect `git diff -- vendor` and new files, check the guidance against both wizards and run `node --test` before accepting updates.
+- Run `node scripts/sync-vendor.cjs --update` to propose changes from upstream default branches in your checkout. Only changes to selected files or licenses advance a pin. Review the template’s build and CI files before adopting a new revision. Inspect `git diff -- vendor` and new files, check the guidance against both wizards and run `node --test` before accepting updates.
 - For [CLI installations](#update-a-cli-installation), run `update` from the desired release. For installations made with `setup.cjs`, compare the checkout with the installed files and back up local edits. Move changed wizard folders, affected `~/.agents/vendor/<owner>/` folders and the old `~/.agents/vendor/versions.json` aside if present. Rerun `node setup.cjs user` and reconcile any customizations. See [existing files and retries](#existing-files-and-retries) if you maintain merged defaults.
 
 ## Before a coding task finishes
