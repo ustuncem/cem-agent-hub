@@ -1,21 +1,7 @@
 const { execFileSync } = require('node:child_process');
 const { lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
-const { vendor, sources, snapshot, verifiedFiles, backend, backendFile } = require('./vendor.cjs');
-
-function destinationPath({ repo, root, license }, file) {
-  if (repo === backend) {
-    // npm drops .gitignore. The .NET template restores its name during generation.
-    const name = file === '.gitignore' ? 'template-ignore.txt' : file;
-    if (backendFile(name)) return name;
-  } else {
-    const relative = file === license && !file.startsWith(root + '/')
-      ? path.posix.basename(file) : file.slice(root.length + 1);
-    if (relative.split('/').every(part => part && !part.startsWith('.') && !part.endsWith('.')) &&
-        (file === license || /\.(md|png|yaml)$/.test(file))) return relative;
-  }
-  throw new Error('Review unexpected vendor path: ' + file);
-}
+const { vendor, sources, snapshot, verifiedFiles } = require('./vendor.cjs');
 
 // Inspect a bare repository. Upstream checkouts, hooks and build scripts are unnecessary.
 function download(source, url, ref, destination) {
@@ -27,19 +13,23 @@ function download(source, url, ref, destination) {
   git('remote', 'add', 'origin', url);
   git('fetch', '--quiet', '--depth=1', '--no-tags', 'origin', ref);
   const commit = git('rev-parse', 'FETCH_HEAD').toString().trim();
-  const template = repo === backend;
-  const selected = include.map(name => path.posix.join(root, name));
+  const selected = include.map(name => root + '/' + name);
   const tree = git('ls-tree', '-rz', commit, '--', ...selected, license).toString();
   const required = new Set([license, ...selected.map(name =>
-    template || name.endsWith('.md') ? name : name + '/SKILL.md')]);
+    name.endsWith('.md') ? name : name + '/SKILL.md')]);
 
   for (const entry of tree.split('\0').filter(Boolean)) {
     const match = /^100644 blob ([a-f0-9]+)\t([\w./-]+)$/.exec(entry);
     if (!match) throw new Error('Unsupported vendor entry in ' + repo + ': ' + entry);
     const [, id, file] = match;
     required.delete(file);
-    if (template) required.delete(file.split('/')[0]);
-    const target = path.join(destination, destinationPath(source, file));
+    const relative = file === license && !file.startsWith(root + '/')
+      ? path.posix.basename(file) : file.slice(root.length + 1);
+    if (relative.split('/').some(part => !part || part.startsWith('.') || part.endsWith('.')) ||
+        (file !== license && !/\.(md|png|yaml)$/.test(file))) {
+      throw new Error('Review unexpected vendor path: ' + file);
+    }
+    const target = path.join(destination, relative);
     mkdirSync(path.dirname(target), { recursive: true });
     writeFileSync(target, git('cat-file', 'blob', id), { flag: 'wx' });
   }

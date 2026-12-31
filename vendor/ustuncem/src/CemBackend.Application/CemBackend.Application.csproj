@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <ProjectReference Include="../CemBackend.Domain/CemBackend.Domain.csproj" />
-    <PackageReference Include="MediatR" Version="12.5.0" />
-    <PackageReference Include="Dapper" Version="2.1.66" />
-    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.0" />
-  </ItemGroup>
-</Project>

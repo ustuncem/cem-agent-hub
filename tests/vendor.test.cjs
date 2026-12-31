@@ -106,18 +106,3 @@ test('new executable content cannot ride along in a skill update', t => {
   assert.throws(() => run(true), /unexpected vendor path.*install.js/);
   assert.equal(read('versions.json'), before);
 });
-
-test('only the backend template can ship reviewed .NET file types and restore its ignore file', t => {
-  const { dir, run, read, commit, entry, manifest } = fixture(t);
-  const folder = path.join(path.dirname(dir), 'upstream', 'src', 'Example');
-  mkdirSync(folder, { recursive: true });
-  const pin = commit({ '.gitignore': 'bin/', 'src/Example/Feature.cs': 'class Feature {}' });
-  writeFileSync(manifest, JSON.stringify([{ ...entry, repo: 'ustuncem/cem-dotnet-backend',
-    root: '.', include: ['.gitignore', 'src'], commit: pin }]));
-  run(false);
-  assert.equal(read('ustuncem/template-ignore.txt'), 'bin/');
-  assert.equal(read('ustuncem/src/Example/Feature.cs'), 'class Feature {}');
-  commit({ 'src/Example/exec.targets': 'unexpected build task' });
-  assert.throws(() => run(true), /unexpected vendor path.*exec.targets/);
-  assert.ok(!existsSync(path.join(dir, 'ustuncem/src/Example/exec.targets')));
-});

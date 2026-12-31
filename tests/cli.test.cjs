@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { execFileSync, execSync, spawnSync } = require('node:child_process');
 const { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync,
   symlinkSync, writeFileSync } = require('node:fs');
@@ -43,23 +44,20 @@ function checkAssets(root, wizards, owners) {
   const vendor = path.join(root, '.agents/vendor');
   assertInstalledSkills(skills, wizards);
   assert.ok(!existsSync(path.join(skills, 'grilling')));
+  if (wizards.includes('dotnet')) {
+    const guide = read(path.join(skills, 'dotnet-wizard/references/backend-architecture.md'));
+    assert.match(guide, /https:\/\/github\.com\/ustuncem\/cem-dotnet-backend\/tree\/[a-f0-9]{40}/);
+    assert.ok(!existsSync(path.join(vendor, 'ustuncem')));
+  }
   if (!owners.length) return assert.ok(!existsSync(vendor));
   assert.deepEqual(readdirSync(vendor).filter(name => !name.includes('.')).sort(), owners);
   const entries = sources(vendor);
   assert.deepEqual(entries.map(entry => entry.repo.split('/')[0]).sort(), owners);
   for (const entry of entries) verifiedFiles(path.join(vendor, entry.repo.split('/')[0]), entry);
-  if (wizards.includes('dotnet')) {
-    const backend = path.join(vendor, 'ustuncem');
-    assert.equal(JSON.parse(read(path.join(backend, '.template.config/template.json'))).shortName, 'cem-backend');
-    for (const file of ['CemBackend.slnx', 'template-ignore.txt', '.github/workflows/verify.yml',
-      'tests/CemBackend.Tests/Architecture/MessagingTests.cs', 'src/CemBackend.Api/Program.cs']) {
-      assert.ok(existsSync(path.join(backend, file)), file);
-    }
-  }
 }
 
 for (const [profile, wizards, owners] of [
-  ['dotnet', ['dotnet'], ['aaronontheweb', 'dotnet', 'openai', 'ustuncem']],
+  ['dotnet', ['dotnet'], ['aaronontheweb', 'dotnet', 'openai']],
   ['go', ['go'], []],
   ['typescript', ['typescript'], ['cursor']],
   ['react', ['react', 'typescript'], ['cursor']],
@@ -156,11 +154,11 @@ test('issue tracking rejects invalid options and redirected settings before inst
 test('global setup shares the union of selected profiles while each project keeps its own review files', t => {
   const { root, home, codex, install, project } = fixture(t);
   install('init', 'dotnet', '--global');
-  checkAssets(home, ['dotnet'], ['aaronontheweb', 'dotnet', 'openai', 'ustuncem']);
+  checkAssets(home, ['dotnet'], ['aaronontheweb', 'dotnet', 'openai']);
   assert.equal(read(path.join(codex, 'AGENTS.md')), read(path.join(hub, 'instructions/base/AGENTS.md')));
   const frontend = project('frontend');
   frontend.install('init', 'react', '--global');
-  checkAssets(home, ['dotnet', 'react', 'typescript'], ['aaronontheweb', 'cursor', 'dotnet', 'openai', 'ustuncem']);
+  checkAssets(home, ['dotnet', 'react', 'typescript'], ['aaronontheweb', 'cursor', 'dotnet', 'openai']);
   for (const [repo, name] of [[root, 'dotnet'], [frontend.root, 'react']]) {
     assert.ok(!existsSync(path.join(repo, '.agents')));
     assert.equal(read(path.join(repo, 'AGENTS.md')), read(path.join(hub, 'instructions', name, 'AGENTS.md')));
@@ -188,7 +186,7 @@ test('--path installs separate instructions and updates all projects from the Gi
   assert.equal(run('init', 'go', '--path', api).status, 1);
   assert.equal(run('init', 'dotnet').status, 1);
   assert.equal(read(path.join(root, state)), record);
-  checkAssets(root, ['dotnet', 'go'], ['aaronontheweb', 'dotnet', 'openai', 'ustuncem']);
+  checkAssets(root, ['dotnet', 'go'], ['aaronontheweb', 'dotnet', 'openai']);
   assert.deepEqual(readdirSync(home), []);
   assert.ok(existsSync(path.join(root, '.codex/hooks.json')));
   assert.ok(existsSync(path.join(root, '.codex/agents/reviewer.toml')));
@@ -381,6 +379,35 @@ test('update requires initialization and explicit permission to update shared fi
   assert.ok(!existsSync(path.join(root, '.agents')));
 });
 
+test('updates retire only unmodified managed files from the former backend snapshot', t => {
+  const { root, install, run } = fixture(t);
+  install('init', 'dotnet');
+  const manifest = path.join(root, state);
+  const saved = JSON.parse(read(manifest));
+  const prefix = '.agents/vendor/ustuncem/';
+  const files = ['.template.config/template.json', '.github/workflows/verify.yml',
+    'src/CemBackend.Api/Program.cs', 'tests/CemBackend.Tests/CemBackend.Tests.csproj'];
+  for (const file of files) {
+    const name = prefix + file;
+    mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+    writeFileSync(path.join(root, name), 'original');
+    saved.files[name] = createHash('sha256').update('original').digest('hex');
+  }
+  writeFileSync(manifest, JSON.stringify(saved));
+  const custom = path.join(root, prefix, 'src/CemBackend.Api/Custom.cs');
+  const edited = path.join(root, prefix, 'src/CemBackend.Api/Program.cs');
+  writeFileSync(custom, 'mine');
+  writeFileSync(edited, 'edited');
+  assert.match(run('update').stderr, /Conflict.*Program\.cs/);
+  assert.equal(read(edited), 'edited');
+  assert.equal(read(path.join(root, prefix, files[0])), 'original');
+  writeFileSync(edited, 'original');
+  install('update');
+  for (const file of files) assert.ok(!existsSync(path.join(root, prefix, file)), file);
+  assert.equal(read(custom), 'mine');
+  assert.match(install('update'), /Already up to date/);
+});
+
 test('an invalid project manifest cannot choose arbitrary files to delete or write', t => {
   const { root, install, run } = fixture(t);
   install('init', 'go');
@@ -420,13 +447,14 @@ test('the npm tarball runs offline with npx outside the hub checkout', t => {
   }));
   const files = packed.files.map(file => file.path);
   assert.ok(files.includes('GUIDE.md'), 'The README links to the setup guide');
+  assert.ok(!files.some(file => file.startsWith('vendor/ustuncem/')));
   assert.deepEqual(files.filter(file => file.startsWith('.codex/')).sort(),
     ['.codex/agents/reviewer.toml', '.codex/hooks.json']);
   assert.ok(!files.some(file => /^(tests\/|tmp\/|scripts\/sync-vendor)/.test(file)));
   renameSync(path.join(directory, packed.filename), path.join(root, 'hub.tgz'));
   const options = { cwd: root, env, encoding: 'utf8' };
   execSync('npx --yes ./hub.tgz init dotnet', options);
-  checkAssets(root, ['dotnet'], ['aaronontheweb', 'dotnet', 'openai', 'ustuncem']);
+  checkAssets(root, ['dotnet'], ['aaronontheweb', 'dotnet', 'openai']);
   assert.match(execSync('npx --yes ./hub.tgz update', options), /Already up to date/);
 
   const multi = project('services').root;
@@ -436,6 +464,6 @@ test('the npm tarball runs offline with npx outside the hub checkout', t => {
   const services = { cwd: multi, env, encoding: 'utf8' };
   execSync('npx --yes ./hub.tgz init dotnet --path identity', services);
   execSync('npx --yes ./hub.tgz init go --path business', services);
-  checkAssets(multi, ['dotnet', 'go'], ['aaronontheweb', 'dotnet', 'openai', 'ustuncem']);
+  checkAssets(multi, ['dotnet', 'go'], ['aaronontheweb', 'dotnet', 'openai']);
   assert.match(execSync('npx --yes ./hub.tgz update', services), /Already up to date/);
 });

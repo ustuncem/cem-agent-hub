@@ -20,35 +20,23 @@ test('every profile names available code quality wizards', () => {
   }
 });
 
-test('the .NET wizard links to its offline backend reference before the upstream examples', () => {
+test('the .NET profile and wizard point to the public backend and one reviewed revision', () => {
   const directory = path.join(skills, 'dotnet-wizard');
   const wizard = read(path.join(directory, 'SKILL.md'));
+  const profile = read(path.join(root, 'instructions/dotnet/AGENTS.md'));
+  const template = 'https://github.com/ustuncem/cem-dotnet-backend';
   const reference = 'references/backend-architecture.md';
   const link = wizard.indexOf('](' + reference + ')');
   assert.ok(link >= 0 && link < wizard.indexOf('](../../vendor/'));
-  const guide = read(path.join(directory, reference));
-  assert.doesNotMatch(guide, /https?:\/\//);
-  assert.match(guide, /CommandHandler/);
-  assert.match(guide, /QueryHandler/);
-  assert.match(guide, /IEntityTypeConfiguration/);
-});
+  for (const text of [wizard, profile]) assert.ok(text.includes('](' + template + ')'));
 
-test('the backend guide resolves each responsibility to the pinned implementation and tests', () => {
-  const directory = path.join(skills, 'dotnet-wizard/references');
-  const guide = read(path.join(directory, 'backend-architecture.md'));
-  const template = path.join(root, 'vendor/ustuncem');
-  const targets = new Set();
-  for (const [, link] of guide.matchAll(/\]\(([^)]+)\)/g)) {
-    const target = path.resolve(directory, link);
-    assert.ok(target.startsWith(template + path.sep), link);
-    assert.ok(read(target).trim(), link);
-    targets.add(path.basename(target));
-  }
-  for (const file of ['NotesController', 'ICommandHandler', 'DependencyInjection',
-    'CreateNoteCommandValidator', 'ValidationPipelineBehavior', 'CreateNoteCommandHandler',
-    'INoteRepository', 'GetNoteQueryHandler', 'ApplicationDbContext', 'ApiErrors',
-    'MessagingTests', 'DependencyTests', 'CreationTests', 'ApiTests']) {
-    assert.ok(targets.has(file + '.cs'), file);
+  const guide = read(path.join(directory, reference));
+  assert.match(guide, /\]\(https:\/\/github\.com\/ustuncem\/cem-dotnet-backend\/tree\/[a-f0-9]{40}\)/);
+  for (const text of [guide, wizard, profile]) assert.doesNotMatch(text, /vendor\/ustuncem/);
+  for (const example of ['NotesController.cs', 'DependencyInjection.cs', 'CreateNote/',
+    'UpdateNoteCommandHandler.cs', 'ApplicationDbContext.cs', 'ListNotes/', 'ApiErrors.cs',
+    'Architecture/', 'Application/NoteValidationTests.cs', 'Functional/ApiTests.cs', 'Integration/']) {
+    assert.ok(guide.includes(example), example);
   }
 });
 

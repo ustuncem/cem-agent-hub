@@ -1,9 +1,0 @@
-**/bin/
-**/obj/
-**/TestResults/
-.vs/
-.idea/
-.env
-*.user
-*.suo
-appsettings.Local.json

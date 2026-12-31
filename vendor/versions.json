@@ -45,23 +45,5 @@
     ],
     "license": "LICENSE",
     "sha256": "d8c0ac3fef4c231fc1caa0933e375345f93e5accf4b4adec7992574f1efc59f9"
-  },
-  {
-    "repo": "ustuncem/cem-dotnet-backend",
-    "commit": "dc89d869bb5adfd0d59f59f79d370f34c74db02d",
-    "root": ".",
-    "include": [
-      ".gitattributes",
-      ".gitignore",
-      ".github/workflows/verify.yml",
-      ".template.config/template.json",
-      "CemBackend.slnx",
-      "Directory.Build.props",
-      "README.md",
-      "src",
-      "tests"
-    ],
-    "license": "LICENSE",
-    "sha256": "3d8d7aa08518f0abe6a2d70d4c0c887c8f1e6091f141ea4c20d37f99c2312d87"
   }
 ]
