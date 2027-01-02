@@ -1,6 +1,6 @@
 {
   "name": "cem-agent-hub",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Install project-specific Codex instructions, skills and review hooks.",
   "license": "MIT",
   "repository": {
