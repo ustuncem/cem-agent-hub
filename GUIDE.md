@@ -199,14 +199,14 @@ The [.NET profile](instructions/dotnet/AGENTS.md) includes [`$dotnet-wizard`](sk
 
 Use [Cem .NET Backend](https://github.com/ustuncem/cem-dotnet-backend) to start a .NET 10 service. The hub installs a [short architecture guide](skills/dotnet-wizard/references/backend-architecture.md) that links to the reviewed GitHub revision. Setup and updates work offline from a local hub package. They leave the template source and application dependencies out of your project.
 
-For a new service, open the revision linked in the guide and download its source, or use an existing checkout at that revision. Run these commands from the template directory with the .NET 10 SDK installed. Choose an empty destination.
+For a new service, open the revision linked in the guide and download its source, or use an existing checkout at that revision. Run the following commands in a .NET 10 SDK container from the template directory. Mount an empty host directory at the output path (`../Inventory` in the example) so the generated project survives container removal.
 
 ```sh
 dotnet new install .
 dotnet new cem-backend -n Inventory -o ../Inventory
-cd ../Inventory
-dotnet test
 ```
+
+For local verification, mount the generated source read-only in a fresh SDK container and run `dotnet test` from a disposable copy. Use an SDK container for CI builds and tests too. See the [.NET profile](instructions/dotnet/AGENTS.md) for the full rule.
 
 For a copy of the latest default branch with its original names, select **Use this template** on GitHub. A local checkout lets you generate offline. Restore needs a populated NuGet cache or a package source. The sample CI runs tests with PostgreSQL and Redis. For a nested service, integrate the checks into the repository's root workflow.
 

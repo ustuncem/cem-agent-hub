@@ -202,6 +202,10 @@ test('--path installs separate instructions and updates all projects from the Gi
   assert.ok(!existsSync(identity) && !existsSync(business));
   install('update');
   assert.equal(read(debugging), 'Use the local identity sandbox.');
+  const dockerRule = /Run all \.NET builds and tests in Docker/;
+  assert.match(read(identity), dockerRule);
+  assert.doesNotMatch(read(path.join(root, 'AGENTS.md')), dockerRule);
+  assert.doesNotMatch(read(business), dockerRule);
   for (const [folder, profile] of [['', 'base'], [api, 'dotnet'], ['business', 'go']]) {
     assert.equal(read(path.join(root, folder, 'AGENTS.md')),
       read(path.join(hub, 'instructions', profile, 'AGENTS.md')));
